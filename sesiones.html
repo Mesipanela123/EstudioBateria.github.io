@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef5f5" />
+    <title>Ejercicios · Estudio Batería</title>
+    <link rel="stylesheet" href="estudio-bateria.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" aria-label="Navegación principal">
+        <a class="brand" href="index.html#inicio" aria-label="Estudio Batería, inicio"><span class="brand-mark">♩</span><span>Estudio<br />Batería</span></a>
+        <nav class="nav">
+          <a href="index.html#inicio" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h5M8 16h8"/></svg><span>Inicio</span></a>
+          <a href="sesiones.html" class="active" aria-current="page" aria-label="Ejercicios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="m12 8 3 4-3 4-3-4 3-4Z"/></svg><span>Ejercicios</span></a>
+          <a href="recursos.html" aria-label="Recursos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H20v16H7.5A2.5 2.5 0 0 0 5 21.5v-16Z"/><path d="M5 5.5v16M8 7h8"/></svg><span>Recursos</span></a>
+          <a href="contacto.html" aria-label="Contacto"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Contacto</span></a>
+        </nav>
+        <div class="sidebar-note"><strong>Tu práctica, en ritmo.</strong>Un espacio para escuchar, repetir y avanzar con intención.</div>
+      </aside>
+      <main>
+        <header class="topbar"><a class="text-link" href="index.html">Volver al inicio</a><button class="icon-button" id="themeBtn" type="button" aria-label="Modo oscuro" aria-pressed="false">☾</button></header>
+        <h1>Ejercicios</h1>
+        <p class="hero-copy">¿Con qué material quieres practicar?</p>
+        <details class="pdf-ficha material" name="material" id="stick-control"><summary><strong>Stick Control</strong> · 24 ejercicios</summary>
+        <p>Ejercicios basados en <cite>Stick Control for the Snare Drummer</cite>, de George Lawrence Stone.</p>
+        <section id="practica" aria-labelledby="guia">
+          <div class="section-heading"><h2 id="guia">Metrónomo</h2></div>
+          <form id="metronomo" class="panel-tempo">
+            <fieldset id="configuracion">
+              <legend>Configurar el pulso</legend>
+              <div class="ajuste">
+                <label for="tempo">Tempo inicial (BPM)</label>
+                <div class="contador">
+                  <button type="button" data-ajuste="tempo" data-delta="-1" aria-label="Reducir tempo inicial (bpm)">−</button>
+                  <input id="tempo" type="number" min="20" max="300" value="80" required>
+                  <button type="button" data-ajuste="tempo" data-delta="1" aria-label="Aumentar tempo inicial (bpm)">+</button>
+                </div>
+              </div>
+              <fieldset class="modos">
+                <legend>Modo de práctica</legend>
+                <label><input type="radio" name="modo" value="0" checked><span>Fijo</span></label>
+                <label><input type="radio" name="modo" value="1"><span>Subir</span></label>
+                <label><input type="radio" name="modo" value="-1"><span>Bajar</span></label>
+              </fieldset>
+              <div class="ajuste" hidden>
+                <label for="paso">Cambio (BPM)</label>
+                <div class="contador">
+                  <button type="button" data-ajuste="paso" data-delta="-1" aria-label="Reducir cambio (bpm)">−</button>
+                  <input id="paso" type="number" min="1" max="280" value="2" required>
+                  <button type="button" data-ajuste="paso" data-delta="1" aria-label="Aumentar cambio (bpm)">+</button>
+                </div>
+              </div>
+              <div class="ajuste" hidden>
+                <label for="intervalo">Intervalo (segundos)</label>
+                <div class="contador">
+                  <button type="button" data-ajuste="intervalo" data-delta="-1" aria-label="Reducir intervalo (segundos)">−</button>
+                  <input id="intervalo" type="number" min="1" max="86400" value="60" required>
+                  <button type="button" data-ajuste="intervalo" data-delta="1" aria-label="Aumentar intervalo (segundos)">+</button>
+                </div>
+              </div>
+            </fieldset>
+            <div class="acciones-tempo">
+              <button id="tocar" class="primary" type="submit">Iniciar metrónomo</button>
+              <output id="estado-tempo" aria-live="polite">En pausa</output>
+              <label class="mezcla">Volumen del metrónomo<input id="vol-stick" type="range" min="0" max="100" value="80"><output for="vol-stick">80 %</output></label>
+            </div>
+          </form>
+        </section>
+        <section id="ejercicios" aria-labelledby="combinaciones">
+          <div class="section-heading"><div><h2 id="combinaciones">Combinaciones de manos</h2>
+            <p>Stick Control · George Lawrence Stone · Página 5</p></div></div>
+          <p>R = mano derecha · L = mano izquierda · B = bombo. Con un bombo, elige una posición en cada grupo de cuatro. Con dos, elige dos posiciones en cada compás de ocho.</p>
+          <svg width="0" height="0" aria-hidden="true"><defs>
+              <g id="compas" fill="currentColor">
+                <path d="M2 22h210m-210 5h210m-210 5h210m-210 5h210m-210 5h210" stroke="currentColor" stroke-width=".7"/>
+                <path d="M26 6h72m32 0h72" stroke="currentColor" stroke-width="3"/>
+                <ellipse cx="22" cy="30" rx="4.6" ry="3" transform="rotate(-18 22 30)"/><path d="M26 30V6" stroke="currentColor"/>
+                <ellipse cx="46" cy="30" rx="4.6" ry="3" transform="rotate(-18 46 30)"/><path d="M50 30V6" stroke="currentColor"/>
+                <ellipse cx="70" cy="30" rx="4.6" ry="3" transform="rotate(-18 70 30)"/><path d="M74 30V6" stroke="currentColor"/>
+                <ellipse cx="94" cy="30" rx="4.6" ry="3" transform="rotate(-18 94 30)"/><path d="M98 30V6" stroke="currentColor"/>
+                <ellipse cx="126" cy="30" rx="4.6" ry="3" transform="rotate(-18 126 30)"/><path d="M130 30V6" stroke="currentColor"/>
+                <ellipse cx="150" cy="30" rx="4.6" ry="3" transform="rotate(-18 150 30)"/><path d="M154 30V6" stroke="currentColor"/>
+                <ellipse cx="174" cy="30" rx="4.6" ry="3" transform="rotate(-18 174 30)"/><path d="M178 30V6" stroke="currentColor"/>
+                <ellipse cx="198" cy="30" rx="4.6" ry="3" transform="rotate(-18 198 30)"/><path d="M202 30V6" stroke="currentColor"/>
+              </g>
+            </defs></svg>
+          <ol class="partituras">
+            <li><figure><figcaption>Ejercicio 1</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R L R L R L R L">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">L</tspan><tspan x="174">R</tspan><tspan x="198">L</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: R L R L R L R L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">L</tspan><tspan x="174">R</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 2</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: L R L R L R L R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: L R L R L R L R">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">R</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 3</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R R L L R R L L">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: R R L L R R L L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 4</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: L L R R L L R R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">R</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: L L R R L L R R">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">R</tspan><tspan x="198">R</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 5</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R L R R L R L L">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: R L R R L R L L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 6</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R L L R L R R L">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">R</tspan><tspan x="198">L</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: R L L R L R R L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">R</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 7</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R R L R L L R L">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">R</tspan><tspan x="198">L</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: R R L R L L R L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">R</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 8</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R L R L L R L R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: R L R L L R L R">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">R</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 9</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R R R L R R R L">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">R</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">R</tspan><tspan x="174">R</tspan><tspan x="198">L</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: R R R L R R R L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">R</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">R</tspan><tspan x="174">R</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 10</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: L L L R L L L R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">L</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">L</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: L L L R L L L R">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">L</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">L</tspan><tspan x="198">R</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 11</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R L L L R L L L">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">L</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">L</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: R L L L R L L L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">L</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">L</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 12</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: L R R R L R R R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">R</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">R</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: L R R R L R R R">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">R</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">R</tspan><tspan x="198">R</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 13</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R R R R L L L L">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">R</tspan><tspan x="70">R</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: R R R R L L L L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">R</tspan><tspan x="70">R</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 14</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R L R L R R L L">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: R L R L R R L L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 15</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: L R L R L L R R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">R</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: L R L R L L R R">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">R</tspan><tspan x="198">R</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 16</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R L R L R L R R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">L</tspan><tspan x="174">R</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: L R L R L R L L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 17</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R L R L R L L R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">L</tspan><tspan x="174">L</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: L R L R L R R L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">R</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 18</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R L R L R R L R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: L R L R L L R L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">R</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 19</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R L R L R R R L">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">R</tspan><tspan x="174">R</tspan><tspan x="198">L</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: R L R L R R R L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">R</tspan><tspan x="174">R</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 20</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: L R L R L L L R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">L</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: L R L R L L L R">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">L</tspan><tspan x="198">R</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 21</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R L R L R L L L">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">L</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: R L R L R L L L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">L</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 22</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: L R L R L R R R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">R</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: L R L R L R R R">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">R</tspan><tspan x="198">R</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 23</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R L R L R R R R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">R</tspan><tspan x="174">R</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: L R L R L L L L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">L</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+            <li><figure><figcaption>Ejercicio 24</figcaption><div class="compases">
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 1: R R L L R L R R">
+                <use href="#compas"/>
+                <path d="M3 22v20m3-20v20 M212 22v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="11" cy="29" r="1.4"/><circle cx="11" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">R</tspan><tspan x="46">R</tspan><tspan x="70">L</tspan><tspan x="94">L</tspan><tspan x="126">R</tspan><tspan x="150">L</tspan><tspan x="174">R</tspan><tspan x="198">R</tspan></text>
+              </svg>
+              <svg viewBox="0 0 216 65" role="img" aria-label="Compás 2: L L R R L R L L">
+                <use href="#compas"/>
+                <path d="M211 22v20m3-20v20" stroke="currentColor"/>
+                <g fill="currentColor"><circle cx="206" cy="29" r="1.4"/><circle cx="206" cy="35" r="1.4"/></g>
+                <text y="60" fill="currentColor" text-anchor="middle"><tspan x="22">L</tspan><tspan x="46">L</tspan><tspan x="70">R</tspan><tspan x="94">R</tspan><tspan x="126">L</tspan><tspan x="150">R</tspan><tspan x="174">L</tspan><tspan x="198">L</tspan></text>
+              </svg>
+            </div></figure></li>
+          </ol>
+        </section>
+        </details>
+        <details class="pdf-ficha material" name="material" id="rudimentos"><summary><strong>40 rudimentos fundamentales</strong></summary>
+        <p>Selección y organización de los 40 rudimentos: Comité Internacional de Rudimentos de la <a class="text-link" href="https://pas.org/rudiments/">Percussive Arts Society</a>, presidido por Jay Wanamaker.</p>
+        <p>R = derecha · L = izquierda · &gt; = acento. Las notas pequeñas anticipan el golpe principal.</p>
+        <div id="catalogo"></div>
+        <section class="panel-tempo reproductor" hidden aria-label="Controles de práctica">
+          <label>Tempo (BPM)<input id="bpm" type="number" min="20" max="300" value="70" required></label>
+          <label class="mezcla">Volumen del metrónomo<input id="vol-clic" type="range" min="0" max="100" value="80"><output for="vol-clic">80 %</output></label>
+          <label class="mezcla">Volumen del redoblante<input id="vol-caja" type="range" min="0" max="100" value="80"><output for="vol-caja">80 %</output></label>
+          <div class="acciones-tempo"><label><input id="clic" type="checkbox" checked> Metrónomo</label>
+          <button class="primary" id="play">Reproducir</button><output id="estado" role="status"></output></div>
+        </section>
+        <a class="text-link" href="PDF/40Rudiments.jpg">Consultar la lámina original</a> · <a class="text-link" href="https://pas.org/rudiments/">Escuchar referencias de la PAS</a>
+        </details>
+        <details class="pdf-ficha material" name="material" id="paradiddle">
+          <summary><strong>Paradiddle</strong> · 12 ejercicios</summary>
+          <div id="pulso-paradiddle"></div>
+          <div class="section-heading"><div><h2>Paradiddle</h2>
+            <p>Toca todos los golpes al mismo volumen.</p></div></div>
+          <p>R = mano derecha · L = mano izquierda · B = bombo. Un bombo se repite cada cuatro golpes; dos bombos, cada ocho.</p>
+          <ol class="partituras" id="patrones-paradiddle"></ol>
+        </details>
+      </main>
+    </div>
+    <script src="estudio-bateria.js"></script>
+    <script src="volumen.js"></script>
+    <script src="sesiones.js"></script>
+    <script src="rudimentos.js"></script>
+  </body>
+</html>

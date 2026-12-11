@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef5f5" />
+    <title>Recursos · Estudio Batería</title>
+    <link rel="stylesheet" href="estudio-bateria.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" aria-label="Navegación principal">
+        <a class="brand" href="index.html#inicio" aria-label="Estudio Batería, inicio"><span class="brand-mark">♩</span><span>Estudio<br />Batería</span></a>
+        <nav class="nav">
+          <a href="index.html#inicio" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h5M8 16h8"/></svg><span>Inicio</span></a>
+          <a href="sesiones.html" aria-label="Ejercicios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="m12 8 3 4-3 4-3-4 3-4Z"/></svg><span>Ejercicios</span></a>
+          <a href="recursos.html" class="active" aria-current="page" aria-label="Recursos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H20v16H7.5A2.5 2.5 0 0 0 5 21.5v-16Z"/><path d="M5 5.5v16M8 7h8"/></svg><span>Recursos</span></a>
+          <a href="contacto.html" aria-label="Contacto"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Contacto</span></a>
+        </nav>
+        <div class="sidebar-note"><strong>Tu práctica, en ritmo.</strong>Un espacio para escuchar, repetir y avanzar con intención.</div>
+      </aside>
+      <main>
+        <header class="topbar"><a class="text-link" href="index.html">Volver al inicio</a><button class="icon-button" id="themeBtn" type="button" aria-label="Modo oscuro" aria-pressed="false">☾</button></header>
+        <h1>Recursos</h1>
+        <p class="hero-copy">Encuentra el libro de estudio y consulta la lámina de los 40 rudimentos.</p>
+        <section aria-labelledby="biblioteca">
+          <div class="section-heading"><h2 id="biblioteca">Material de estudio</h2></div>
+          <article class="pdf-ficha">
+            <h3>Stick Control for the Snare Drummer</h3>
+            <p>George Lawrence Stone</p>
+            <a class="text-link" href="https://www.alfred.com/products/stick-control-00-32749" target="_blank" rel="noopener noreferrer">Comprar el libro en Alfred Music (nueva pestaña)</a>
+          </article>
+          <details class="pdf-ficha">
+            <summary><strong>40 rudimentos fundamentales</strong> · Lámina JPG</summary>
+            <p><a class="text-link" href="PDF/40Rudiments.jpg" download="40 rudimentos fundamentales.jpg">Descargar lámina</a></p>
+            <a href="PDF/40Rudiments.jpg" download="40 rudimentos fundamentales.jpg" aria-label="Descargar la lámina de los 40 rudimentos">
+              <img class="lamina-preview" src="PDF/40Rudiments.jpg" loading="lazy" alt="Lámina con los 40 rudimentos, agrupados en redobles, paradiddles, flams y drags">
+            </a>
+          </details>
+        </section>
+      </main>
+    </div>
+    <script src="estudio-bateria.js"></script>
+  </body>
+</html>
