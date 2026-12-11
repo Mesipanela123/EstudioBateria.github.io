@@ -34,23 +34,6 @@ function stopMetronome() {
   tempoStatus.textContent = 'En pausa';
 }
 
-function clickAt(context, time, downbeat) {
-  const oscillator = context.createOscillator();
-  const envelope = context.createGain();
-  oscillator.frequency.value = downbeat ? 1450 : 950;
-  envelope.gain.setValueAtTime(0.001, time);
-  envelope.gain.exponentialRampToValueAtTime(downbeat ? .36 : .28, time + 0.002);
-  envelope.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
-  oscillator.connect(envelope);
-  envelope.connect(stickVolume(context));
-  oscillator.start(time);
-  oscillator.stop(time + 0.045);
-  oscillator.onended = () => {
-    oscillator.disconnect();
-    envelope.disconnect();
-  };
-}
-
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (audio) {
@@ -85,7 +68,7 @@ form.addEventListener('submit', async event => {
       // Tras una suspensión del navegador, evita acumular golpes atrasados.
       nextBeat = Math.max(nextBeat, now);
       while (nextBeat < now + 0.1) {
-        clickAt(context, nextBeat, beatIndex % 4 === 0);
+        metronomeClick(context, nextBeat, beatIndex % 4 === 0, stickVolume(context));
         beatIndex++;
         nextBeat += 60 / tempoAt(nextBeat);
       }
@@ -128,17 +111,17 @@ const paradiddles = [
   'RRLR RRLR RRLR RRLR'
 ];
 // Reutiliza los dos compases antes de que se añadan los controles de bombo.
-const scoreTemplate = stickMaterial.querySelector('.partituras li');
+const scoreTemplate = stickMaterial.querySelector('.partituras li').cloneNode(true);
 const paradiddleList = document.querySelector('#patrones-paradiddle');
-paradiddles.forEach((pattern, index) => {
+function addParadiddle(pattern, index) {
   const item = scoreTemplate.cloneNode(true);
   item.querySelector('figcaption').textContent = 'Ejercicio ' + (index + 1);
   const hands = pattern.replaceAll(' ', '');
   item.querySelectorAll('tspan').forEach((note, i) => { note.textContent = hands[i]; });
   paradiddleList.append(item);
-});
+}
 
-for (const figure of document.querySelectorAll('.partituras figure')) {
+function prepareScore(figure) {
   const measures = Array.from(figure.querySelectorAll('.compases svg'));
   const notes = Array.from(figure.querySelectorAll('tspan'));
   const original = notes.map(note => note.textContent);
@@ -157,39 +140,55 @@ for (const figure of document.querySelectorAll('.partituras figure')) {
     head.setAttribute('transform', 'rotate(-18 ' + x + ' ' + y + ')');
     head.nextElementSibling.setAttribute('d', 'M' + (x + 4) + ' ' + y + 'V6');
   }
-  heads.forEach(head => positionHead(head, false));
   const panel = document.createElement('details');
   panel.className = 'variante';
   const summary = document.createElement('summary');
   panel.append(summary);
-  function control(title) {
-    const label = document.createElement('label');
-    label.textContent = title;
-    const select = document.createElement('select');
-    label.append(select);
-    panel.append(label);
-    return select;
-  }
-  const measureLength = measures[0].querySelectorAll('tspan').length;
-  const count = control('Elige una variante');
-  ['Solo manos', 'Un bombo', 'Dos bombos'].forEach((name, i) => count.add(new Option(name, i)));
-  const positions = [control('Primer golpe'), control('Segundo golpe')];
-  function update() {
-    const quantity = Number(count.value);
-    const cycleLength = quantity === 1 ? 4 : measureLength;
-    positions.forEach((select, i) => {
-      if (select.length === cycleLength) return;
-      const previous = select.selectedIndex;
-      select.replaceChildren();
-      for (let n = 0; n < cycleLength; n++) select.add(new Option('Posición ' + (n + 1), n));
-      select.selectedIndex = previous < 0 ? i : previous % cycleLength;
+  const cycleLength = 4;
+  let quantity = 0;
+  const positions = [0, 1];
+
+  function buttonGroup(title, names, choose) {
+    const group = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    legend.textContent = title;
+    group.append(legend);
+    const buttons = names.map((name, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.addEventListener('click', () => {
+        choose(index);
+        update();
+      });
+      group.append(button);
+      return button;
     });
-    const [first, second] = positions;
-    if (first.value === second.value) second.selectedIndex = (first.selectedIndex + 1) % cycleLength;
-    for (const option of second.options) option.disabled = option.value === first.value;
-    positions.forEach((select, i) => { select.parentElement.hidden = i >= quantity; });
-    const selected = positions.slice(0, quantity).map(select => Number(select.value));
-    summary.textContent = quantity ? 'Bombo en ' + selected.map(n => n + 1).join(' y ') + ' de cada grupo de ' + cycleLength : 'Variantes de bombo · solo manos';
+    panel.append(group);
+    return { group, buttons };
+  }
+
+  const modes = buttonGroup('Elige una variante', ['Solo manos', 'Un bombo', 'Dos bombos'], index => {
+    quantity = index;
+  });
+  const rows = ['Primer bombo', 'Segundo bombo'].map((title, row) =>
+    buttonGroup(title, ['1', '2', '3', '4'], index => {
+      if (positions[1 - row] === index) positions[1 - row] = positions[row];
+      positions[row] = index;
+    })
+  );
+
+  function update() {
+    modes.buttons.forEach((button, i) => button.setAttribute('aria-pressed', i === quantity));
+    rows.forEach(({ group, buttons }, row) => {
+      group.hidden = row >= quantity;
+      buttons.forEach((button, i) => {
+        button.disabled = quantity === 2 && positions[1 - row] === i;
+        button.setAttribute('aria-pressed', positions[row] === i);
+      });
+    });
+    const selected = positions.slice(0, quantity).sort((a, b) => a - b);
+    summary.textContent = quantity ? 'Bombo en ' + selected.map(n => n + 1).join(' y ') + ' de cada 4' : 'Variantes de bombo · Solo manos';
     notes.forEach((note, index) => {
       const kick = selected.includes(index % cycleLength);
       note.textContent = kick ? 'B' : original[index];
@@ -197,11 +196,28 @@ for (const figure of document.querySelectorAll('.partituras figure')) {
       note.classList.toggle('bombo', kick);
     });
     measures.forEach((measure, index) => {
-      const letters = Array.from(measure.querySelectorAll('tspan'), note => note.textContent);
+      const letters = notes.slice(index * 8, (index + 1) * 8).map(note => note.textContent);
       measure.setAttribute('aria-label', 'Compás ' + (index + 1) + ': ' + letters.join(' '));
     });
   }
-  panel.addEventListener("change", update);
   update();
   figure.append(panel);
 }
+
+function onFirstOpen(material, prepare) {
+  function initialize() {
+    if (!material.open) return;
+    material.removeEventListener('toggle', initialize);
+    prepare();
+  }
+  material.addEventListener('toggle', initialize);
+  initialize();
+}
+
+onFirstOpen(stickMaterial, () => {
+  stickMaterial.querySelectorAll('.partituras figure').forEach(prepareScore);
+});
+onFirstOpen(paradiddleMaterial, () => {
+  paradiddles.forEach(addParadiddle);
+  paradiddleList.querySelectorAll('figure').forEach(prepareScore);
+});

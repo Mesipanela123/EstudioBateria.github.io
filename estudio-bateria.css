@@ -124,7 +124,7 @@ h2 { margin:0; font-size:1.35rem; letter-spacing:-.03em; }
 .panel-tempo fieldset { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; border: 0; min-width: 0; }
 .panel-tempo legend { margin-bottom: 1rem; font-weight: 700; }
 .panel-tempo label { flex: 1 1 10rem; }
-.panel-tempo input, .panel-tempo select, .variante select {
+.panel-tempo input, .panel-tempo select {
   display: block; width: 100%; margin-top: .4rem; padding: .65rem; font: inherit;
   color: var(--ink); background: var(--paper); border: 1px solid var(--muted); border-radius: .65rem;
 }
@@ -152,8 +152,30 @@ h2 { margin:0; font-size:1.35rem; letter-spacing:-.03em; }
 .modos input:checked + span { background: var(--ink); color: var(--paper); }
 .modos input:focus-visible + span { outline: 2px solid var(--teal-dark); }
 .panel-tempo fieldset:disabled { opacity: .7; }
-.variante summary { cursor: pointer; font-weight: 650; }
-.variante label:not([hidden]) { display: block; margin-top: .75rem; }
+.variante summary {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  cursor: pointer; font-weight: 650; min-height: 44px; color: var(--teal-dark);
+  border-top: 1px solid color-mix(in srgb, var(--muted) 28%, transparent);
+}
+.variante summary::-webkit-details-marker { display: none; }
+.variante summary::after {
+  content: ''; width: .5rem; height: .5rem; margin-right: .5rem; flex: none;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.variante[open] summary::after { transform: rotate(225deg); }
+.variante fieldset:not([hidden]) {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  min-width: 0; margin: .75rem 0 0; padding: 0; gap: .4rem; border: 0;
+}
+.variante legend { padding: 0; margin-bottom: .45rem; font-weight: 600; }
+.variante button {
+  min-height: 44px; padding: .35rem .1rem; font-weight: 650; border-radius: 1.5rem;
+  color: var(--ink); background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent);
+}
+.variante button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.variante button:disabled { opacity: .4; cursor: default; }
+.variante button:enabled:hover, .variante button:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
 .reproductor { margin: 2rem 0 1rem; }
 .reproductor h2 { margin: 1.5rem 0 .75rem; }
 #pauta { max-width: 100%; overflow-x: auto; padding: .6rem; border-radius: 12px; background: var(--paper); }
@@ -185,6 +207,34 @@ h2 { margin:0; font-size:1.35rem; letter-spacing:-.03em; }
 .contacto { display: flex; align-items: center; gap: .9rem; }
 .contacto img { object-fit: contain; flex: none; }
 .contact-options { margin-top: 2rem; }
+.contact-options .contacto {
+  min-height: clamp(12rem, 34vh, 22rem);
+  flex-direction: column;
+  justify-content: center;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+.contact-options img { width: clamp(4rem, 8vw, 6rem); height: auto; }
+.galeria h2, .perfil h2 { margin: 2rem 0 1rem; }
+.espacio-foto {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  min-height: clamp(12rem, 28vw, 21rem);
+}
+.perfil { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: start; }
+.perfil .hero-copy { text-align: justify; hyphens: auto; max-width: 65ch; margin-top: 1rem; }
+.perfil h1 + .hero-copy { margin-top: clamp(2rem, 4vw, 3.5rem); }
+.retrato { display: grid; place-items: center; color: var(--teal-dark); font-size: 4rem; font-weight: 700; aspect-ratio: 4/5; }
+@media (max-width: 760px) {
+  .perfil { grid-template-columns: 1fr; }
+  .retrato { width: min(100%, 16rem); justify-self: center; }
+  .contact-options .contacto { min-height: 10rem; }
+}
+@media (max-width: 680px) {
+  .shell { backdrop-filter: none; }
+  .nav { gap: 2px; }
+  .nav a { width: 19%; }
+}
 .mesa-card { margin-top: 0; }
 #inicio .hero { grid-template-columns: minmax(0, 1fr); }
 #inicio h1 { max-width: 19ch; font-size: clamp(2.45rem, 6vw, 5rem); line-height: 1.04; text-wrap: balance; }

@@ -126,7 +126,7 @@ function wrappedNotation(events) {
   if (group.length) fragments.push(notation(group));
   return fragments.join('');
 }
-patterns.forEach(([name, events], i) => {
+function addRudiment([name, events], i) {
   const card = document.createElement('article');
   card.className = 'rudiment-card';
   const title = document.createElement('h3');
@@ -153,7 +153,11 @@ patterns.forEach(([name, events], i) => {
   });
   card.append(title, score, listen);
   groups[i < 15 ? 0 : i < 19 ? 1 : i < 30 ? 2 : 3].append(card);
-});
+}
+
+const rudimentMaterial = document.querySelector('#rudimentos');
+const clickSwitch = document.querySelector('#clic');
+onFirstOpen(rudimentMaterial, () => patterns.forEach(addRudiment));
 
 let context, timer, frame;
 const clickVolume = volumeChannel('vol-clic');
@@ -196,27 +200,26 @@ function snareStroke(ctx, strength) {
   return buffer;
 }
 
+let cachedBank;
 function snareBank(ctx) {
-  return [.22, .62, 1].map(strength => ({
+  if (cachedBank?.sampleRate === ctx.sampleRate) return cachedBank.layers;
+  const layers = [.22, .62, 1].map(strength => ({
     takes: Array.from({length: 4}, () => snareStroke(ctx, strength)),
     next: 0
   }));
+  cachedBank = { sampleRate: ctx.sampleRate, layers };
+  return layers;
 }
 
-function percussion(ctx, bank, time, volume, click = false, downbeat = false) {
-  const source = click ? ctx.createOscillator() : ctx.createBufferSource();
-  if (click) source.frequency.value = downbeat ? 1840 : 1350;
-  else {
-    const layer = bank[volume < .32 ? 0 : volume < .7 ? 1 : 2];
-    source.buffer = layer.takes[layer.next];
-    layer.next = (layer.next + 1) % layer.takes.length;
-  }
+function percussion(ctx, bank, time, volume) {
+  const source = ctx.createBufferSource();
+  const layer = bank[volume < .32 ? 0 : volume < .7 ? 1 : 2];
+  source.buffer = layer.takes[layer.next];
+  layer.next = (layer.next + 1) % layer.takes.length;
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(volume, time);
-  if (click) gain.gain.exponentialRampToValueAtTime(.0002, time + .032);
-  source.connect(gain).connect(click ? clickVolume(ctx) : snareVolume(ctx));
+  source.connect(gain).connect(snareVolume(ctx));
   source.start(time);
-  if (click) source.stop(time + .1);
   source.onended = () => { source.disconnect(); gain.disconnect(); };
 }
 play.addEventListener('click', async () => {
@@ -239,9 +242,9 @@ play.addEventListener('click', async () => {
     function schedule() {
       const until = ctx.currentTime+.13;
       while (clickTime < until) {
-        if (clickTime >= ctx.currentTime && document.querySelector('#clic').checked) {
+        if (clickTime >= ctx.currentTime && clickSwitch.checked) {
           const downbeat = beatIndex % 4 === 0;
-          percussion(ctx, bank, clickTime, downbeat ? .20 : .14, true, downbeat);
+          metronomeClick(ctx, clickTime, downbeat, clickVolume(ctx));
         }
         beatIndex++;
         clickTime += beat;
@@ -262,10 +265,12 @@ play.addEventListener('click', async () => {
         index = (index+1)%events.length;
       }
     }
+    let highlightedNote;
     function highlight() {
       while (highlights.length && highlights[0].time<=ctx.currentTime) {
-        document.querySelector('.nota.activa')?.classList.remove('activa');
-        notes[highlights.shift().index].classList.add('activa');
+        highlightedNote?.classList.remove('activa');
+        highlightedNote = notes[highlights.shift().index];
+        highlightedNote.classList.add('activa');
       }
       frame=requestAnimationFrame(highlight);
     }
@@ -278,6 +283,6 @@ play.addEventListener('click', async () => {
   }
 });
 window.addEventListener('pagehide', stop);
-document.querySelector('#rudimentos').addEventListener('toggle', event => {
+rudimentMaterial.addEventListener('toggle', event => {
   if (!event.currentTarget.open) stop();
 });
