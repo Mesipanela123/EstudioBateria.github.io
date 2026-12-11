@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef5f5" />
+    <title>Inicio · Estudio Batería</title>
+    <link rel="stylesheet" href="estudio-bateria.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" aria-label="Navegación principal">
+        <a class="brand" href="#inicio" aria-label="Estudio Batería, inicio"><span class="brand-mark">♩</span><span>Estudio<br />Batería</span></a>
+        <nav class="nav">
+          <a class="active" href="#inicio" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h5M8 16h8"/></svg><span>Inicio</span></a>
+          <a href="sesiones.html" aria-label="Ejercicios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="m12 8 3 4-3 4-3-4 3-4Z"/></svg><span>Ejercicios</span></a>
+          <a href="recursos.html" aria-label="Recursos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H20v16H7.5A2.5 2.5 0 0 0 5 21.5v-16Z"/><path d="M5 5.5v16M8 7h8"/></svg><span>Recursos</span></a>
+          <a href="contacto.html" aria-label="Contacto"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Contacto</span></a>
+        </nav>
+      </aside>
+      <main id="inicio" aria-label="Inicio">
+        <header class="topbar"><span class="crumb">ESTUDIO / INICIO</span><button class="icon-button" id="themeBtn" type="button" aria-label="Modo oscuro" aria-pressed="false">☾</button></header>
+        <section class="hero">
+          <div>
+            <p class="eyebrow">Desarrollado por Tomás Mesías</p>
+            <h1>Mejora en la batería con estos rudimentos.</h1>
+            <p class="hero-copy">Elige un ejercicio y practica a tu ritmo con el metrónomo.</p>
+            <div class="hero-actions"><a class="primary" href="sesiones.html">Ver ejercicios</a><a class="secondary" href="sesiones.html#rudimentos">Explorar rudimentos</a></div>
+          </div>
+        </section>
+        <section aria-labelledby="mesa">
+          <div class="section-heading"><h2 id="mesa">Tu mesa de trabajo</h2></div>
+          <div class="contactos">
+            <a class="home-resource mesa-card" href="sesiones.html#stick-control"><h3>Stick Control</h3><p>Practica las combinaciones de manos y prueba las variantes con bombo.</p></a>
+            <a class="home-resource mesa-card" href="sesiones.html#rudimentos"><h3>40 rudimentos fundamentales</h3><p>Escucha cada patrón y sigue la partitura al pulso del metrónomo.</p></a>
+          </div>
+          <a class="home-resource biblioteca-inicio" href="recursos.html">
+            <h3>Recursos</h3>
+            <p>Encuentra dónde comprar Stick Control y consulta la lámina de los 40 rudimentos.</p>
+            <span class="text-link">Abrir biblioteca</span>
+          </a>
+        </section>
+      </main>
+    </div>
+    <script src="estudio-bateria.js"></script>
+  </body>
+</html>
