@@ -175,6 +175,10 @@ h2 { margin:0; font-size:1.35rem; letter-spacing:-.03em; }
 }
 .variante button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .variante button:disabled { opacity: .4; cursor: default; }
+.variante + button {
+  display: block;
+  margin-top: .9rem;
+}
 #bass-control .panel-tempo {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
