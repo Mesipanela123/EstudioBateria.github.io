@@ -266,3 +266,5 @@ h2 { margin:0; font-size:1.35rem; letter-spacing:-.03em; }
 .mezcla { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .75rem 0; }
 .panel-tempo .mezcla input { width: min(9rem, 100%); margin: 0; padding: 0; accent-color: var(--teal-dark); }
 .mezcla output { font-variant-numeric: tabular-nums; }
+
+.compases .golpe-activo { fill: var(--teal-dark); filter: drop-shadow(0 0 2px currentColor); stroke: var(--teal-dark); stroke-width: 1px; }

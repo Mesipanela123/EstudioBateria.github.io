@@ -46,11 +46,13 @@
   function stop() {
     if (!active) return;
     clearInterval(active.timer);
+    cancelAnimationFrame(active.frame);
+    active.lit?.forEach(node => node.classList.remove("golpe-activo"));
     active.ctx.close().catch(() => {});
     active.button.textContent = 'Reproducir';
     active = null;
   }
-  async function start(bar, card, button, bpm, click) {
+  async function start(sequence, card, button, bpm, click, marks, divisions) {
     stop();
     if (!bpm.reportValidity()) return;
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -61,12 +63,22 @@
       await ctx.resume();
       if (active !== session) return;
       const bank = snareBank(ctx), kick = kickBuffer(ctx);
+      const pending = [];
+      function highlight() {
+        while (pending.length && pending[0].time <= ctx.currentTime) {
+          active.lit?.forEach(node => node.classList.remove("golpe-activo"));
+          active.lit = marks[pending.shift().index];
+          active.lit.forEach(node => node.classList.add("golpe-activo"));
+        }
+        session.frame = requestAnimationFrame(highlight);
+      }
       let index = 0, time = ctx.currentTime + .07;
       function schedule() {
         time = Math.max(time, ctx.currentTime);
         while (time < ctx.currentTime + .12) {
-          if (click.checked && index % 4 === 0) metronomeClick(ctx,time,index === 0,stickVolume(ctx));
-          const note = bar[index];
+          if (click.checked && index % divisions === 0) metronomeClick(ctx,time,index % (divisions * 4) === 0,stickVolume(ctx));
+          const entry = sequence[index];
+          const note = typeof entry === "string" ? entry : entry.textContent;
           if (note !== '-') {
             const source = ctx.createBufferSource();
             const layer = bank[1];
@@ -75,12 +87,14 @@
             gain.gain.value = note === 'B' ? .74 : .55;
             source.connect(gain).connect(mixOutput(ctx));
             source.start(time);
+            pending.push({time,index});
           }
-          index = (index + 1) % 16;
-          time += 15 / (bpm.validity.valid ? bpm.valueAsNumber : 80);
+          index = (index + 1) % sequence.length;
+          time += (60 / divisions) / (bpm.validity.valid ? bpm.valueAsNumber : 80);
         }
       }
       schedule();
+      highlight();
       session.timer = setInterval(schedule, 25);
     } catch {
       if (active === session) { stop(); button.textContent = 'Reintentar audio'; }
@@ -110,7 +124,12 @@
       item.innerHTML = '<figure><figcaption>Ejercicio '+(index+1)+'</figcaption><div class="compases">'+(staff(bar,0)+staff(bar,1)).repeat(2)+'</div><details class="variante" name="bass-player"><summary>Practicar con metrónomo</summary><div class="panel-tempo"><label>Tempo (BPM) <input type="number" min="20" max="300" value="80" required></label><label><input type="checkbox" checked> Metrónomo</label><button class="primary" type="button">Reproducir</button></div></details></figure>';
       const card = item.querySelector('details'), button = item.querySelector('button');
       const [bpm,click] = item.querySelectorAll('input');
-      const begin = () => start(bar,card,button,bpm,click);
+      const sequence = bar.repeat(2);
+      const heads = [...item.querySelectorAll('ellipse')];
+      const labels = [...item.querySelectorAll('svg text')];
+      let n = 0;
+      const marks = [...sequence].map(note => note === '-' ? [] : [heads[n],labels[n++]]);
+      const begin = () => start(sequence,card,button,bpm,click,marks,4);
       card.addEventListener('toggle', () => {
         if (card.open && material.open) begin();
         else if (active?.card === card) stop();
@@ -127,9 +146,22 @@
   });
   material.addEventListener('toggle', () => {
     if (!material.open) {
-      stop();
+      if (material.contains(active?.card ?? null)) stop();
       material.querySelectorAll('details[open]').forEach(card => { card.open = false; });
     }
   });
-  window.addEventListener('pagehide', stop);
+  document.addEventListener('play-hand-exercise', ({ detail }) => {
+    const {figure, button, notes, heads} = detail;
+    if (active?.card === figure) { stop(); return; }
+    const bpm = document.querySelector('#tempo');
+    if (!bpm.reportValidity()) return;
+    stopMetronome();
+    start(notes, figure, button, bpm, {checked: true}, notes.map((label,i) => [heads[i],label]), 2);
+  });
+  for (const section of [stickMaterial, paradiddleMaterial]) {
+    section.addEventListener('toggle', () => {
+      if (!section.open && section.contains(active?.card ?? null)) stop();
+    });
+  }
+  form.addEventListener('submit', () => { if (active) stop(); });  window.addEventListener('pagehide', stop);
 })();

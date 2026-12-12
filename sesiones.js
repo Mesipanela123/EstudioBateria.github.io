@@ -201,7 +201,14 @@ function prepareScore(figure) {
     });
   }
   update();
-  figure.append(panel);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'secondary';
+  button.textContent = 'Reproducir';
+  button.addEventListener('click', () => document.dispatchEvent(new CustomEvent('play-hand-exercise', {
+    detail: { figure, button, notes, heads }
+  })));
+  figure.append(panel, button);
 }
 
 function onFirstOpen(material, prepare) {
