@@ -131,8 +131,7 @@
       const marks = [...sequence].map(note => note === '-' ? [] : [heads[n],labels[n++]]);
       const begin = () => start(sequence,card,button,bpm,click,marks,4);
       card.addEventListener('toggle', () => {
-        if (card.open && material.open) begin();
-        else if (active?.card === card) stop();
+        if (!card.open && active?.card === card) stop();
       });
       button.onclick = () => active?.card === card ? stop() : begin();
       root.append(item);
