@@ -31,99 +31,91 @@
     return buffer;
   }
 
-  let playing;
+  double.push('RBBL BBRB BLBB RBRB','RLRL RBRB RLBB RLBB','RBRL RBRL RLBB RBRL','RLRB RLRB RBBL RBBL','BRBB RBRL BRBR BRBB');
+  // Cada posición equivale a una semicorchea. El guion prolonga la nota anterior.
+  const mixed = [
+    'R--- R--- RLRL RBBL','R--- R--- RBBL RBBL','R--- RLRB RLRB RLBB',
+    'R--- BBRL RLBB RBRB','R-R- RLBB RLBB RBRL','R-L- R-L- RBRB RBBL',
+    'RBBL RBBL R--- RBBL','RBRB RBBL RBRB RBBL','R--- BBRL BBRL RLBB',
+    'R-BB R-BB RLBB RLBB','R-RL B-BL R-RL B-BL','R-RL B-BL RBRB RBRB',
+    'R-BB R-BB R-BB R-BB','BBR- BBR- RBRB RBRL','R-RL BBL- RLRB RLBB',
+    'RLRL RLBB RBRB RLBB','RBRB BLBB R-BB RBRB','RBBL RBBL BBRL RBBL',
+    'R-BB R-BB RBBL RBBL','R-R- B-B- RLBB RLBB'
+  ];
+  let active;
   function stop() {
-    if (!playing) return;
-    const { button, ctx, shared, output, onBeat, timer } = playing;
-    playing = null;
-    clearTimeout(timer);
-    form.removeEventListener('practicebeat', onBeat);
-    output.disconnect();
-    if (!shared) ctx.close().catch(() => {});
-    button.textContent = 'Escuchar';
+    if (!active) return;
+    clearInterval(active.timer);
+    active.ctx.close().catch(() => {});
+    active.button.textContent = 'Reproducir';
+    active = null;
   }
-  async function listen(notes, button) {
-    const same = playing?.button === button;
+  async function start(bar, card, button, bpm, click) {
     stop();
-    if (same) return;
-    const tempo = document.querySelector('#tempo');
-    if (!tempo.reportValidity()) return;
-    const shared = Boolean(audio);
-    const ctx = audio || new (window.AudioContext || window.webkitAudioContext)();
-    const output = ctx.createGain();
-    output.connect(mixOutput(ctx));
-    const session = { ctx, button, shared, output };
-    playing = session;
+    if (!bpm.reportValidity()) return;
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const session = { ctx, card, button };
+    active = session;
     button.textContent = 'Detener';
     try {
       await ctx.resume();
-      if (playing !== session) return;
-      const bank = snareBank(ctx);
-      const kick = kickBuffer(ctx);
-      let index = 0;
-      function beat(time, duration) {
-        for (let i = 0; i < 4 && index < notes.length; i++, index++) {
-          const foot = notes[index] === 'B';
-          const source = ctx.createBufferSource();
-          const layer = bank[1];
-          source.buffer = foot ? kick : layer.takes[layer.next++ % layer.takes.length];
-          const gain = ctx.createGain();
-          gain.gain.value = foot ? .74 : .55;
-          source.connect(gain).connect(output);
-          source.start(time + i * duration / 4);
-        }
-        if (index === notes.length) {
-          form.removeEventListener('practicebeat', session.onBeat);
-          session.timer = setTimeout(stop, (time + .75 * duration + .32 - ctx.currentTime) * 1000);
+      if (active !== session) return;
+      const bank = snareBank(ctx), kick = kickBuffer(ctx);
+      let index = 0, time = ctx.currentTime + .07;
+      function schedule() {
+        time = Math.max(time, ctx.currentTime);
+        while (time < ctx.currentTime + .12) {
+          if (click.checked && index % 4 === 0) metronomeClick(ctx,time,index === 0,stickVolume(ctx));
+          const note = bar[index];
+          if (note !== '-') {
+            const source = ctx.createBufferSource();
+            const layer = bank[1];
+            source.buffer = note === 'B' ? kick : layer.takes[layer.next++ % layer.takes.length];
+            const gain = ctx.createGain();
+            gain.gain.value = note === 'B' ? .74 : .55;
+            source.connect(gain).connect(mixOutput(ctx));
+            source.start(time);
+          }
+          index = (index + 1) % 16;
+          time += 15 / (bpm.validity.valid ? bpm.valueAsNumber : 80);
         }
       }
-      session.onBeat = ({ detail }) => {
-        if (detail.context === ctx && (index || detail.beatIndex % 4 === 0)) beat(detail.time, detail.duration);
-      };
-      if (shared) form.addEventListener('practicebeat', session.onBeat);
-      else {
-        const duration = 60 / tempo.valueAsNumber;
-        const start = ctx.currentTime + .04;
-        for (let i = 0; i < notes.length / 4; i++) beat(start + i * duration, duration);
-      }
+      schedule();
+      session.timer = setInterval(schedule, 25);
     } catch {
-      stop();
-      button.textContent = 'Reintentar audio';
+      if (active === session) { stop(); button.textContent = 'Reintentar audio'; }
     }
   }
-  form.addEventListener('submit', stop);
+  function staff(bar, half) {
+    const notes = bar.slice(half * 8, half * 8 + 8);
+    let marks = '';
+    for (let i = 0; i < 8; i++) {
+      if (notes[i] === '-') continue;
+      const x = 14 + i * 25, y = notes[i] === 'B' ? 40 : 30;
+      const length = 1 + (notes.slice(i+1).match(/^-*/)[0].length);
+      marks += '<ellipse cx="'+x+'" cy="'+y+'" rx="4.6" ry="3" transform="rotate(-18 '+x+' '+y+')"/><path d="M'+(x+4)+' '+y+'V6" stroke="currentColor"/><text x="'+x+'" y="61" text-anchor="middle">'+notes[i]+'</text>';
+      if (length < 4) {
+        const groupEnd = (i | 3);
+        const next = i + length;
+        if (next <= groupEnd) marks += '<path d="M'+(x+4)+' 6h'+(25*length)+'" stroke="currentColor" stroke-width="3"/>';
+        if (length === 1 && next <= groupEnd && notes[next+1] !== '-') marks += '<path d="M'+(x+4)+' 10h25" stroke="currentColor" stroke-width="3"/>';
+      }
+    }
+    return '<svg viewBox="0 0 204 66" role="img" aria-label="'+notes.split('').join(' ')+'" fill="currentColor"><path d="M1 22h202m-202 5h202m-202 5h202m-202 5h202m-202 5h202" stroke="currentColor" stroke-width=".7"/>'+marks+(half ? '<path d="M202 22v20" stroke="currentColor"/>' : '')+'</svg>';
+  }
   function render(root, patterns) {
-    patterns.forEach((row, index) => {
-      const bar = row.replaceAll(' ', '');
-      const item = scoreTemplate.cloneNode(true);
-      item.querySelector('figcaption').textContent = 'Ejercicio ' + (index + 1);
-      const score = item.querySelector('.compases');
-      const halves = [...score.children];
-      score.append(...halves.map(svg => svg.cloneNode(true)));
-      [...score.children].forEach((svg, part) => {
-        const notes = bar.slice(part % 2 * 8, part % 2 * 8 + 8);
-        const drawing = document.getElementById('compas').cloneNode(true);
-        drawing.removeAttribute('id');
-        svg.querySelector('use').replaceWith(drawing);
-        // Cada fragmento muestra dos pulsos. Las barras interiores solo cierran compases.
-        svg.querySelector(':scope > path').setAttribute('d', part === 0 ? 'M3 22v20' : part === 3 ? 'M211 22v20m3-20v20' : part === 1 ? 'M212 22v20' : '');
-        svg.querySelector(':scope > g:not(:first-child)')?.querySelectorAll('circle').forEach(dot => dot.remove());
-        drawing.children[1].insertAdjacentHTML('afterend','<path d="M26 10h72m32 0h72" stroke="currentColor" stroke-width="3"/>');
-        drawing.querySelectorAll('ellipse').forEach((head,i) => {
-          const x = Number(head.getAttribute('cx'));
-          const y = notes[i] === 'B' ? 39.5 : 29.5;
-          head.setAttribute('cy', y);
-          head.setAttribute('transform', 'rotate(-18 '+x+' '+y+')');
-          head.nextElementSibling.setAttribute('d','M'+(x+4)+' '+y+'V6');
-        });
-        svg.querySelectorAll('tspan').forEach((label,i) => { label.textContent = notes[i]; });
-        svg.setAttribute('aria-label','Compás '+(1+Math.floor(part/2))+', pulsos '+(part%2 ? '3 y 4' : '1 y 2')+': '+notes.split('').join(' '));
+    patterns.forEach((row,index) => {
+      const bar = row.replaceAll(' ','');
+      const item = document.createElement('li');
+      item.innerHTML = '<figure><figcaption>Ejercicio '+(index+1)+'</figcaption><div class="compases">'+(staff(bar,0)+staff(bar,1)).repeat(2)+'</div><details class="variante" name="bass-player"><summary>Practicar con metrónomo</summary><div class="panel-tempo"><label>Tempo (BPM) <input type="number" min="20" max="300" value="80" required></label><label><input type="checkbox" checked> Metrónomo</label><button class="primary" type="button">Reproducir</button></div></details></figure>';
+      const card = item.querySelector('details'), button = item.querySelector('button');
+      const [bpm,click] = item.querySelectorAll('input');
+      const begin = () => start(bar,card,button,bpm,click);
+      card.addEventListener('toggle', () => {
+        if (card.open && material.open) begin();
+        else if (active?.card === card) stop();
       });
-      const button = document.createElement('button');
-      button.className = 'secondary';
-      button.textContent = 'Escuchar';
-      button.onclick = () => listen([...bar, ...bar], button);
-      item.querySelector('figure').append(button);
+      button.onclick = () => active?.card === card ? stop() : begin();
       root.append(item);
     });
   }
@@ -131,7 +123,13 @@
   onFirstOpen(material, () => {
     render(document.querySelector('#single-bass-grid'), single);
     render(document.querySelector('#double-bass-grid'), double);
+    render(document.querySelector('#mixed-bass-grid'), mixed);
   });
-  material.addEventListener('toggle', () => { if (!material.open) stop(); });
+  material.addEventListener('toggle', () => {
+    if (!material.open) {
+      stop();
+      material.querySelectorAll('details[open]').forEach(card => { card.open = false; });
+    }
+  });
   window.addEventListener('pagehide', stop);
 })();

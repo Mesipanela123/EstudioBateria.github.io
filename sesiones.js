@@ -69,7 +69,6 @@ form.addEventListener('submit', async event => {
       nextBeat = Math.max(nextBeat, now);
       while (nextBeat < now + 0.1) {
         metronomeClick(context, nextBeat, beatIndex % 4 === 0, stickVolume(context));
-        form.dispatchEvent(new CustomEvent("practicebeat", { detail: { context, time: nextBeat, duration: 60 / tempoAt(nextBeat), beatIndex } }));
         beatIndex++;
         nextBeat += 60 / tempoAt(nextBeat);
       }
@@ -90,10 +89,9 @@ function placeMetronome() {
   if (current.open) return;
   stopMetronome();
   if (paradiddleMaterial.open) document.querySelector('#pulso-paradiddle').append(pulsePanel);
-  else if (document.querySelector('#bass-control').open) document.querySelector('#pulso-bass').append(pulsePanel);
   else if (stickMaterial.open) document.querySelector('#ejercicios').before(pulsePanel);
 }
-for (const material of [stickMaterial, paradiddleMaterial, document.querySelector('#bass-control')]) {
+for (const material of [stickMaterial, paradiddleMaterial]) {
   material.addEventListener('toggle', placeMetronome);
 }
 placeMetronome();
