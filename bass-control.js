@@ -13,39 +13,85 @@
     'BLRL RLRB RBRL RBRB', 'BRLB RBRL RLBL BRLB'
   ];
   const double = ['RLBB RLBB RLBB RLBB', 'RBBL RBBL RBBL RBBL', 'BBRL BBRL BBRL BBRL'];
+  // Parche grave, resonancia corta del casco y ataque amortiguado de la maza.
+  function kickBuffer(ctx) {
+    const rate = ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, Math.ceil(rate * .32), rate);
+    const samples = buffer.getChannelData(0);
+    let tap = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / rate;
+      const phase = 2 * Math.PI * (54 * t + 1.1 * (1 - Math.exp(-65 * t)));
+      tap += .24 * (Math.random() * 2 - 1 - tap);
+      samples[i] = (1 - Math.exp(-1200 * t)) * (
+        .72 * Math.sin(phase) * Math.exp(-21 * t) +
+        .20 * Math.sin(phase * 1.73) * Math.exp(-35 * t) +
+        .32 * tap * Math.exp(-135 * t));
+    }
+    return buffer;
+  }
+
   let playing;
   function stop() {
     if (!playing) return;
-    playing.button.textContent = 'Escuchar';
-    playing.ctx.close();
+    const { button, ctx, shared, output, onBeat, timer } = playing;
     playing = null;
+    clearTimeout(timer);
+    form.removeEventListener('practicebeat', onBeat);
+    output.disconnect();
+    if (!shared) ctx.close().catch(() => {});
+    button.textContent = 'Escuchar';
   }
   async function listen(notes, button) {
     const same = playing?.button === button;
     stop();
     if (same) return;
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    playing = { ctx, button };
+    const tempo = document.querySelector('#tempo');
+    if (!tempo.reportValidity()) return;
+    const shared = Boolean(audio);
+    const ctx = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const output = ctx.createGain();
+    output.connect(mixOutput(ctx));
+    const session = { ctx, button, shared, output };
+    playing = session;
     button.textContent = 'Detener';
-    await ctx.resume();
-    if (playing?.ctx !== ctx) return;
-    const start = ctx.currentTime + .04;
-    notes.forEach((note, i) => {
-      const kick = note === 'B';
-      const time = start + i * 60 / 80 / 4;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = kick ? 'sine' : 'triangle';
-      osc.frequency.setValueAtTime(kick ? 145 : 250, time);
-      osc.frequency.exponentialRampToValueAtTime(kick ? 45 : 135, time + .09);
-      gain.gain.setValueAtTime(.24, time);
-      gain.gain.exponentialRampToValueAtTime(.001, time + .12);
-      osc.connect(gain).connect(ctx.destination);
-      if (i === notes.length - 1) osc.onended = () => { if (playing?.ctx === ctx) stop(); };
-      osc.start(time);
-      osc.stop(time + .13);
-    });
+    try {
+      await ctx.resume();
+      if (playing !== session) return;
+      const bank = snareBank(ctx);
+      const kick = kickBuffer(ctx);
+      let index = 0;
+      function beat(time, duration) {
+        for (let i = 0; i < 4 && index < notes.length; i++, index++) {
+          const foot = notes[index] === 'B';
+          const source = ctx.createBufferSource();
+          const layer = bank[1];
+          source.buffer = foot ? kick : layer.takes[layer.next++ % layer.takes.length];
+          const gain = ctx.createGain();
+          gain.gain.value = foot ? .74 : .55;
+          source.connect(gain).connect(output);
+          source.start(time + i * duration / 4);
+        }
+        if (index === notes.length) {
+          form.removeEventListener('practicebeat', session.onBeat);
+          session.timer = setTimeout(stop, (time + .75 * duration + .32 - ctx.currentTime) * 1000);
+        }
+      }
+      session.onBeat = ({ detail }) => {
+        if (detail.context === ctx && (index || detail.beatIndex % 4 === 0)) beat(detail.time, detail.duration);
+      };
+      if (shared) form.addEventListener('practicebeat', session.onBeat);
+      else {
+        const duration = 60 / tempo.valueAsNumber;
+        const start = ctx.currentTime + .04;
+        for (let i = 0; i < notes.length / 4; i++) beat(start + i * duration, duration);
+      }
+    } catch {
+      stop();
+      button.textContent = 'Reintentar audio';
+    }
   }
+  form.addEventListener('submit', stop);
   function render(root, patterns) {
     patterns.forEach((row, index) => {
       const bar = row.replaceAll(' ', '');
