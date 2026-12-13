@@ -266,13 +266,12 @@ h2 { margin:0; font-size:1.35rem; letter-spacing:-.03em; }
 .sugerencia-admin h2, .sugerencia-admin p { margin-top: 0; }
 .sugerencia-admin .eliminar-sugerencia { flex: none; color: #a33b3b; }
 .contact-heading { margin-top: 3rem; }
-.contact-options .contacto {
-  min-height: clamp(12rem, 34vh, 22rem);
-  flex-direction: column;
-  justify-content: center;
-  font-size: clamp(1.4rem, 3vw, 2rem);
-}
-.contact-options img { width: clamp(4rem, 8vw, 6rem); height: auto; }
+.contact-options { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.contact-options .contacto { min-height: 44px; padding: .65rem 1rem; gap: .6rem; border-radius: 12px; }
+.contact-options img { width: 24px; height: 24px; }
+.admin-page [hidden] { display: none !important; }
+.sugerencia-admin { flex-wrap: wrap; overflow-wrap: anywhere; }
+.delete-actions button { margin: .25rem; }
 .galeria h2, .perfil h2 { margin: 2rem 0 1rem; }
 .espacio-foto {
   border: 1px solid var(--line);
@@ -289,7 +288,7 @@ h2 { margin:0; font-size:1.35rem; letter-spacing:-.03em; }
 @media (max-width: 760px) {
   .perfil { grid-template-columns: 1fr; }
   .retrato { width: min(100%, 16rem); justify-self: center; }
-  .contact-options .contacto { min-height: 10rem; }
+
 }
 @media (max-width: 680px) {
   .shell { backdrop-filter: none; }
