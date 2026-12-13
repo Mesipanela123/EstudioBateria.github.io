@@ -257,6 +257,15 @@ h2 { margin:0; font-size:1.35rem; letter-spacing:-.03em; }
 .admin-page form { display: grid; gap: 1rem; max-width: 32rem; margin-top: 2rem; }
 .admin-page label { display: grid; gap: .4rem; font-weight: 650; }
 .admin-page input { padding: .7rem; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--muted); border-radius: .65rem; }
+.admin-header { margin: 3rem 0 2rem; }
+.admin-header h1 { margin-bottom: .7rem; }
+.admin-login { max-width: 34rem; display: grid; gap: 1rem; }
+.admin-login h2 { margin: 0; }
+.admin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 2rem 0 1rem; }
+.sugerencia-admin { display: flex; justify-content: space-between; align-items: start; gap: 1.5rem; margin-top: 1rem; }
+.sugerencia-admin h2, .sugerencia-admin p { margin-top: 0; }
+.sugerencia-admin .eliminar-sugerencia { flex: none; color: #a33b3b; }
+.contact-heading { margin-top: 3rem; }
 .contact-options .contacto {
   min-height: clamp(12rem, 34vh, 22rem);
   flex-direction: column;
