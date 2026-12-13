@@ -23,7 +23,7 @@
         <header class="topbar"><span class="crumb">ESTUDIO / CONTACTO</span><button class="icon-button" id="themeBtn" type="button" aria-label="Modo oscuro" aria-pressed="false">☾</button></header>
         <section aria-labelledby="titulo">
           <h1 id="titulo">Contacto</h1>
-          <p class="hero-copy">Elige dónde quieres escribirme.</p>
+          <p class="hero-copy">Escríbeme o comparte una sugerencia para seguir mejorando este espacio.</p>
           <div class="contactos contact-options">
             <a class="contacto" href="mailto:mesiastomas2023@gmail.com">
               <img src="assets/gmail.svg" alt="" width="32" height="32">
@@ -34,9 +34,22 @@
               <strong>Instagram</strong>
             </a>
           </div>
+          <article class="pdf-ficha sugerencias-form">
+            <h2>Sugerencias</h2>
+            <p>Comparte una idea, un ejercicio o una mejora para la página.</p>
+            <form id="sugerencias-form">
+              <label>Nombre (opcional)<input name="nombre" maxlength="80"></label>
+              <label>Correo (opcional)<input name="correo" type="email" maxlength="160"></label>
+              <label>Mensaje<textarea name="mensaje" rows="5" maxlength="2000" required></textarea></label>
+              <button class="primary" type="submit">Enviar sugerencia</button>
+              <output id="sugerencias-estado" role="status"></output>
+            </form>
+          </article>
         </section>
       </main>
     </div>
     <script src="estudio-bateria.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="sugerencias.js"></script>
   </body>
 </html>
