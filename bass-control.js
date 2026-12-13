@@ -53,7 +53,7 @@
     if (active.counter) active.counter.textContent = '';
     active = null;
   }
-  async function start(sequence, card, button, bpm, click, marks, divisions, mode = 0, step = 0, seconds = 60) {
+  async function start(sequence, card, button, bpm, click, marks, divisions, clickVolume, mode = 0, step = 0, seconds = 60) {
     stop();
     if (!bpm.reportValidity()) return;
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -90,7 +90,7 @@
         }
         time = Math.max(time, ctx.currentTime);
         while (time < ctx.currentTime + .12) {
-          if (click.checked && index % divisions === 0) metronomeClick(ctx,time,index % (divisions * 4) === 0,stickVolume(ctx));
+          if (click.checked && index % divisions === 0) metronomeClick(ctx,time,index % (divisions * 4) === 0,clickVolume(ctx));
           const entry = sequence[index];
           const note = typeof entry === "string" ? entry : entry.textContent;
           if (note !== '-') {
@@ -135,37 +135,44 @@
     patterns.forEach((row,index) => {
       const bar = row.replaceAll(' ','');
       const item = document.createElement('li');
-      item.innerHTML = '<figure><figcaption>Ejercicio '+(index+1)+'</figcaption><div class="compases">'+(staff(bar,0)+staff(bar,1)).repeat(2)+'</div><details class="variante" name="bass-player"><summary>Practicar con metrónomo</summary><div class="panel-tempo"><label>Tempo (BPM) <input type="number" min="20" max="300" value="80" required></label><label><input type="checkbox" checked> Metrónomo</label><button class="primary" type="button">Reproducir</button></div></details></figure>';
-      const card = item.querySelector('details'), button = item.querySelector('button');
-      const [bpm,click] = item.querySelectorAll('input');
+      item.innerHTML = '<figure><figcaption>Ejercicio '+(index+1)+'</figcaption><div class="compases">'+(staff(bar,0)+staff(bar,1)).repeat(2)+'</div></figure>';
       const sequence = bar.repeat(2);
       const heads = [...item.querySelectorAll('ellipse')];
       const labels = [...item.querySelectorAll('svg text')];
       let n = 0;
       const marks = [...sequence].map(note => note === '-' ? [] : [heads[n],labels[n++]]);
-      button.insertAdjacentHTML('beforebegin', `
-        <label>Modo de práctica<select><option value="0">Fijo</option><option value="1">Subir</option><option value="-1">Bajar</option></select></label>
-        <label hidden>Cambio (BPM)<input type="number" min="1" max="280" value="2" required></label>
-        <label hidden>Intervalo (segundos)<input type="number" min="1" max="86400" value="60" required></label>
-        <output class="bass-countdown"></output>`);
-      const mode = card.querySelector('select');
-      const [,step,interval] = card.querySelectorAll('input[type=number]');
-      mode.onchange = () => {
-        if (active?.card === card) stop();
-        for (const field of [step,interval]) field.parentElement.hidden = mode.value === '0';
-      };
-      for (const field of [step,interval]) field.onchange = () => { if (active?.card === card) stop(); };
-      const begin = () => {
-        if (+mode.value && (!step.reportValidity() || !interval.reportValidity())) return;
-        start(sequence, card, button, bpm, click, marks, 4, +mode.value,
-          +mode.value ? step.valueAsNumber : 0, +mode.value ? interval.valueAsNumber : 60);
-      };
-      card.addEventListener('toggle', () => {
-        if (!card.open && active?.card === card) stop();
-      });
-      button.onclick = () => active?.card === card ? stop() : begin();
+      addPractice(item.querySelector('figure'), sequence, marks, 4);
       root.append(item);
     });
+  }
+  function addPractice(figure, sequence, marks, divisions) {
+    figure.insertAdjacentHTML('beforeend', '<details class="variante practica-ejercicio" name="practica-ejercicio"><summary>Practicar con metrónomo</summary><div class="panel-tempo"><label>Tempo (BPM) <input type="number" min="20" max="300" value="80" required></label><label><input type="checkbox" checked> Metrónomo</label><button class="primary" type="button">Reproducir</button></div></details>');
+    const card = figure.lastElementChild;
+    const button = card.querySelector('button');
+    const [bpm,click] = card.querySelectorAll('input');
+    button.insertAdjacentHTML('beforebegin', `
+      <label>Modo de práctica<select><option value="0">Fijo</option><option value="1">Subir</option><option value="-1">Bajar</option></select></label>
+      <label hidden>Cambio (BPM)<input type="number" min="1" max="280" value="2" required></label>
+      <label hidden>Intervalo (segundos)<input type="number" min="1" max="86400" value="60" required></label>
+      <label class="mezcla">Volumen del metrónomo<input type="range" min="0" max="100" value="80"><output>80 %</output></label>
+      <output class="bass-countdown"></output>`);
+    const clickVolume = sliderVolumeChannel(card.querySelector('[type=range]'));
+    const mode = card.querySelector('select');
+    const [,step,interval] = card.querySelectorAll('input[type=number]');
+    mode.onchange = () => {
+      if (active?.card === card) stop();
+      for (const field of [step,interval]) field.parentElement.hidden = mode.value === '0';
+    };
+    for (const field of [step,interval]) field.onchange = () => { if (active?.card === card) stop(); };
+    const begin = () => {
+      if (+mode.value && (!step.reportValidity() || !interval.reportValidity())) return;
+      start(sequence, card, button, bpm, click, marks, divisions, clickVolume, +mode.value,
+        +mode.value ? step.valueAsNumber : 0, +mode.value ? interval.valueAsNumber : 60);
+    };
+    card.addEventListener('toggle', () => {
+      if (!card.open && active?.card === card) stop();
+    });
+    button.onclick = () => active?.card === card ? stop() : begin();
   }
   const material = document.querySelector('#bass-control');
   onFirstOpen(material, () => {
@@ -179,18 +186,11 @@
       material.querySelectorAll('details[open]').forEach(card => { card.open = false; });
     }
   });
-  document.addEventListener('play-hand-exercise', ({ detail }) => {
-    const {figure, button, notes, heads} = detail;
-    if (active?.card === figure) { stop(); return; }
-    const bpm = document.querySelector('#tempo');
-    if (!bpm.reportValidity()) return;
-    stopMetronome();
-    start(notes, figure, button, bpm, {checked: true}, notes.map((label,i) => [heads[i],label]), 2);
-  });
+  prepareHandExercises(addPractice);
   for (const section of [stickMaterial, paradiddleMaterial]) {
     section.addEventListener('toggle', () => {
       if (!section.open && section.contains(active?.card ?? null)) stop();
     });
   }
-  form.addEventListener('submit', () => { if (active) stop(); });  window.addEventListener('pagehide', stop);
+  window.addEventListener('pagehide', stop);
 })();

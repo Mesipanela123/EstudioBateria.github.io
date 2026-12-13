@@ -26,49 +26,6 @@
         <p class="hero-copy">¿Con qué material quieres practicar?</p>
         <details class="pdf-ficha material" name="material" id="stick-control"><summary><strong>Stick Control</strong> · 24 ejercicios</summary>
         <p>Ejercicios basados en <cite>Stick Control for the Snare Drummer</cite>, escrito por George Lawrence Stone. Esta página reconoce al autor y adapta el material con fines educativos.</p>
-        <section id="practica" aria-labelledby="guia">
-          <div class="section-heading"><h2 id="guia">Metrónomo</h2></div>
-          <form id="metronomo" class="panel-tempo">
-            <fieldset id="configuracion">
-              <legend>Configurar el pulso</legend>
-              <div class="ajuste">
-                <label for="tempo">Tempo inicial (BPM)</label>
-                <div class="contador">
-                  <button type="button" data-ajuste="tempo" data-delta="-1" aria-label="Reducir tempo inicial (bpm)">−</button>
-                  <input id="tempo" type="number" min="20" max="300" value="80" required>
-                  <button type="button" data-ajuste="tempo" data-delta="1" aria-label="Aumentar tempo inicial (bpm)">+</button>
-                </div>
-              </div>
-              <fieldset class="modos">
-                <legend>Modo de práctica</legend>
-                <label><input type="radio" name="modo" value="0" checked><span>Fijo</span></label>
-                <label><input type="radio" name="modo" value="1"><span>Subir</span></label>
-                <label><input type="radio" name="modo" value="-1"><span>Bajar</span></label>
-              </fieldset>
-              <div class="ajuste" hidden>
-                <label for="paso">Cambio (BPM)</label>
-                <div class="contador">
-                  <button type="button" data-ajuste="paso" data-delta="-1" aria-label="Reducir cambio (bpm)">−</button>
-                  <input id="paso" type="number" min="1" max="280" value="2" required>
-                  <button type="button" data-ajuste="paso" data-delta="1" aria-label="Aumentar cambio (bpm)">+</button>
-                </div>
-              </div>
-              <div class="ajuste" hidden>
-                <label for="intervalo">Intervalo (segundos)</label>
-                <div class="contador">
-                  <button type="button" data-ajuste="intervalo" data-delta="-1" aria-label="Reducir intervalo (segundos)">−</button>
-                  <input id="intervalo" type="number" min="1" max="86400" value="60" required>
-                  <button type="button" data-ajuste="intervalo" data-delta="1" aria-label="Aumentar intervalo (segundos)">+</button>
-                </div>
-              </div>
-            </fieldset>
-            <div class="acciones-tempo">
-              <button id="tocar" class="primary" type="submit">Iniciar metrónomo</button>
-              <output id="estado-tempo" aria-live="polite">En pausa</output>
-              <label class="mezcla">Volumen del metrónomo<input id="vol-stick" type="range" min="0" max="100" value="80"><output for="vol-stick">80 %</output></label>
-            </div>
-          </form>
-        </section>
         <section id="ejercicios" aria-labelledby="combinaciones">
           <div class="section-heading"><div><h2 id="combinaciones">Combinaciones de manos</h2>
             <p>Stick Control · George Lawrence Stone · Página 5</p></div></div>
@@ -442,7 +399,6 @@
         </details>
         <details class="pdf-ficha material" name="material" id="paradiddle">
           <summary><strong>Paradiddle</strong> · 12 ejercicios</summary>
-          <div id="pulso-paradiddle"></div>
           <div class="section-heading"><div><h2>Paradiddle</h2>
             <p>Ejercicios tradicionales de paradiddle, organizados aquí con fines educativos. Toca todos los golpes al mismo volumen.</p></div></div>
           <p>R = mano derecha · L = mano izquierda · B = bombo. Elige una o dos posiciones del 1 al 4. El patrón se repite en las cuatro cuatrinas.</p>

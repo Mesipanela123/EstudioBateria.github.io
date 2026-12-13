@@ -35,16 +35,24 @@ function metronomeClick(ctx, time, downbeat, output) {
 }
 
 function volumeChannel(id) {
-  const slider = document.getElementById(id);
+  return sliderVolumeChannel(document.getElementById(id));
+}
+
+function sliderVolumeChannel(slider) {
   const output = slider.parentElement.querySelector('output');
   let channel;
   function level() { return slider.valueAsNumber / 100; }
-  slider.addEventListener('input', () => {
+  function updateVolume() {
+    slider.style.setProperty('--nivel', slider.value + '%');
     output.value = slider.value + ' %';
+    slider.setAttribute('aria-valuetext', slider.value + ' por ciento');
     if (channel && channel.context.state !== 'closed') {
       channel.gain.value = level();
     }
-  });
+  }
+  output.setAttribute('aria-hidden', 'true');
+  updateVolume();
+  slider.addEventListener('input', updateVolume);
   return context => {
     if (channel?.context !== context) {
       channel = context.createGain();

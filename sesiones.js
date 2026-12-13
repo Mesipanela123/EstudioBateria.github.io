@@ -1,101 +1,5 @@
-const form = document.querySelector('#metronomo');
-const settings = document.querySelector('#configuracion');
-const mode = form.elements.namedItem('modo');
-const step = document.querySelector('#paso');
-const interval = document.querySelector('#intervalo');
-const startButton = document.querySelector('#tocar');
-const tempoStatus = document.querySelector('#estado-tempo');
-let audio;
-const stickVolume = volumeChannel('vol-stick');
-let metronomeTimer;
-
-function updateMode() {
-  for (const field of [step, interval]) {
-    field.disabled = mode.value === '0';
-    field.closest('.ajuste').hidden = field.disabled;
-  }
-}
-for (const radio of mode) radio.addEventListener('change', updateMode);
-for (const button of settings.querySelectorAll('[data-ajuste]')) {
-  button.addEventListener('click', () => {
-    const input = document.getElementById(button.dataset.ajuste);
-    if (button.dataset.delta === '1') input.stepUp();
-    else input.stepDown();
-  });
-}
-updateMode();
-
-function stopMetronome() {
-  clearInterval(metronomeTimer);
-  if (audio && audio.state !== 'closed') audio.close().catch(() => {});
-  audio = null;
-  settings.disabled = false;
-  startButton.textContent = 'Iniciar metrónomo';
-  tempoStatus.textContent = 'En pausa';
-}
-
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (audio) {
-    stopMetronome();
-    return;
-  }
-  const initial = document.querySelector('#tempo').valueAsNumber;
-  const change = Number(mode.value) * (step.valueAsNumber || 0);
-  const seconds = interval.valueAsNumber || 60;
-  try {
-    const context = new (window.AudioContext || window.webkitAudioContext)();
-    audio = context;
-    settings.disabled = true;
-    startButton.textContent = 'Detener metrónomo';
-    await context.resume();
-    if (audio !== context) return;
-    const start = context.currentTime + 0.04;
-    let nextBeat = start;
-    let beatIndex = 0;
-    let displayed;
-    function tempoAt(time) {
-      const changes = Math.max(0, Math.floor((time - start) / seconds));
-      return Math.min(300, Math.max(20, initial + change * changes));
-    }
-    function schedule() {
-      const now = context.currentTime;
-      const current = tempoAt(now);
-      if (current !== displayed) {
-        tempoStatus.textContent = current + ' BPM';
-        displayed = current;
-      }
-      // Tras una suspensión del navegador, evita acumular golpes atrasados.
-      nextBeat = Math.max(nextBeat, now);
-      while (nextBeat < now + 0.1) {
-        metronomeClick(context, nextBeat, beatIndex % 4 === 0, stickVolume(context));
-        beatIndex++;
-        nextBeat += 60 / tempoAt(nextBeat);
-      }
-    }
-    schedule();
-    metronomeTimer = setInterval(schedule, 25);
-  } catch {
-    stopMetronome();
-    tempoStatus.textContent = 'No se pudo iniciar el audio. Vuelve a intentarlo.';
-  }
-});
-window.addEventListener('pagehide', stopMetronome);
 const stickMaterial = document.querySelector('#stick-control');
 const paradiddleMaterial = document.querySelector('#paradiddle');
-const pulsePanel = document.querySelector('#practica');
-function placeMetronome() {
-  const current = pulsePanel.closest('details.material');
-  if (current.open) return;
-  stopMetronome();
-  if (paradiddleMaterial.open) document.querySelector('#pulso-paradiddle').append(pulsePanel);
-  else if (stickMaterial.open) document.querySelector('#ejercicios').before(pulsePanel);
-}
-for (const material of [stickMaterial, paradiddleMaterial]) {
-  material.addEventListener('toggle', placeMetronome);
-}
-placeMetronome();
-
 const paradiddles = [
   'RLRR LRLL RLRR LRLL',
   'RLLR LRRL RLLR LRRL',
@@ -121,7 +25,7 @@ function addParadiddle(pattern, index) {
   paradiddleList.append(item);
 }
 
-function prepareScore(figure) {
+function prepareScore(figure, addPractice) {
   const measures = Array.from(figure.querySelectorAll('.compases svg'));
   const notes = Array.from(figure.querySelectorAll('tspan'));
   const original = notes.map(note => note.textContent);
@@ -201,14 +105,8 @@ function prepareScore(figure) {
     });
   }
   update();
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'secondary';
-  button.textContent = 'Reproducir';
-  button.addEventListener('click', () => document.dispatchEvent(new CustomEvent('play-hand-exercise', {
-    detail: { figure, button, notes, heads }
-  })));
-  figure.append(panel, button);
+  figure.append(panel);
+  addPractice(figure, notes, notes.map((label, i) => [heads[i], label]), 2);
 }
 
 function onFirstOpen(material, prepare) {
@@ -221,10 +119,12 @@ function onFirstOpen(material, prepare) {
   initialize();
 }
 
-onFirstOpen(stickMaterial, () => {
-  stickMaterial.querySelectorAll('.partituras figure').forEach(prepareScore);
-});
-onFirstOpen(paradiddleMaterial, () => {
-  paradiddles.forEach(addParadiddle);
-  paradiddleList.querySelectorAll('figure').forEach(prepareScore);
-});
+function prepareHandExercises(addPractice) {
+  onFirstOpen(stickMaterial, () => {
+    stickMaterial.querySelectorAll('.partituras figure').forEach(figure => prepareScore(figure, addPractice));
+  });
+  onFirstOpen(paradiddleMaterial, () => {
+    paradiddles.forEach(addParadiddle);
+    paradiddleList.querySelectorAll('figure').forEach(figure => prepareScore(figure, addPractice));
+  });
+}
