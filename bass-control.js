@@ -50,13 +50,14 @@
     active.lit?.forEach(node => node.classList.remove("golpe-activo"));
     active.ctx.close().catch(() => {});
     active.button.textContent = 'Reproducir';
+    if (active.counter) active.counter.textContent = '';
     active = null;
   }
-  async function start(sequence, card, button, bpm, click, marks, divisions) {
+  async function start(sequence, card, button, bpm, click, marks, divisions, mode = 0, step = 0, seconds = 60) {
     stop();
     if (!bpm.reportValidity()) return;
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const session = { ctx, card, button };
+    const session = { ctx, card, button, counter: card.querySelector('.bass-countdown') };
     active = session;
     button.textContent = 'Detener';
     try {
@@ -73,7 +74,20 @@
         session.frame = requestAnimationFrame(highlight);
       }
       let index = 0, time = ctx.currentTime + .07;
+      const startTime = time;
+      function tempoAt(t) {
+        const changes = Math.floor(Math.max(0, t - startTime) / seconds);
+        const base = bpm.validity.valid ? bpm.valueAsNumber : 80;
+        return Math.max(20, Math.min(300, base + changes * step * mode));
+      }
       function schedule() {
+        if (session.counter) {
+          const elapsed = Math.max(0, ctx.currentTime - startTime);
+          const tempo = tempoAt(ctx.currentTime);
+          const more = mode > 0 ? tempo < 300 : mode < 0 && tempo > 20;
+          const label = tempo + ' BPM' + (more ? ' · Próximo cambio en ' + Math.ceil(seconds - elapsed % seconds) + ' s' : '');
+          if (session.counter.textContent !== label) session.counter.textContent = label;
+        }
         time = Math.max(time, ctx.currentTime);
         while (time < ctx.currentTime + .12) {
           if (click.checked && index % divisions === 0) metronomeClick(ctx,time,index % (divisions * 4) === 0,stickVolume(ctx));
@@ -90,7 +104,7 @@
             pending.push({time,index});
           }
           index = (index + 1) % sequence.length;
-          time += (60 / divisions) / (bpm.validity.valid ? bpm.valueAsNumber : 80);
+          time += (60 / divisions) / tempoAt(time);
         }
       }
       schedule();
@@ -129,7 +143,23 @@
       const labels = [...item.querySelectorAll('svg text')];
       let n = 0;
       const marks = [...sequence].map(note => note === '-' ? [] : [heads[n],labels[n++]]);
-      const begin = () => start(sequence,card,button,bpm,click,marks,4);
+      button.insertAdjacentHTML('beforebegin', `
+        <label>Modo de práctica<select><option value="0">Fijo</option><option value="1">Subir</option><option value="-1">Bajar</option></select></label>
+        <label hidden>Cambio (BPM)<input type="number" min="1" max="280" value="2" required></label>
+        <label hidden>Intervalo (segundos)<input type="number" min="1" max="86400" value="60" required></label>
+        <output class="bass-countdown"></output>`);
+      const mode = card.querySelector('select');
+      const [,step,interval] = card.querySelectorAll('input[type=number]');
+      mode.onchange = () => {
+        if (active?.card === card) stop();
+        for (const field of [step,interval]) field.parentElement.hidden = mode.value === '0';
+      };
+      for (const field of [step,interval]) field.onchange = () => { if (active?.card === card) stop(); };
+      const begin = () => {
+        if (+mode.value && (!step.reportValidity() || !interval.reportValidity())) return;
+        start(sequence, card, button, bpm, click, marks, 4, +mode.value,
+          +mode.value ? step.valueAsNumber : 0, +mode.value ? interval.valueAsNumber : 60);
+      };
       card.addEventListener('toggle', () => {
         if (!card.open && active?.card === card) stop();
       });

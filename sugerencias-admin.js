@@ -37,5 +37,27 @@ async function loadSuggestions() {
   list.replaceChildren(...data.map(suggestionCard));
   if (!data.length) list.textContent = 'No hay sugerencias pendientes.';
 }
-login.addEventListener('submit', async event => { event.preventDefault(); const data = new FormData(login); const { error } = await adminSupabase.auth.signInWithPassword({ email: data.get('correo'), password: data.get('clave') }); if (error) { status.textContent = 'Correo o contraseña incorrectos.'; return; } login.reset(); login.hidden = true; panel.hidden = false; loadSuggestions(); });
-document.querySelector('#admin-salir').addEventListener('click', async () => { await adminSupabase.auth.signOut(); list.replaceChildren(); login.hidden = false; panel.hidden = true; });
+const loginView = document.querySelector('#login-view');
+adminSupabase.auth.onAuthStateChange((event, session) => {
+  loginView.hidden = Boolean(session);
+  const entering = panel.hidden && session;
+  panel.hidden = !session;
+  if (entering) {
+    login.reset();
+    status.textContent = '';
+    setTimeout(loadSuggestions, 0);
+  }
+  if (!session) list.replaceChildren();
+});
+login.addEventListener('submit', async event => {
+  event.preventDefault();
+  const data = new FormData(login);
+  const { error } = await adminSupabase.auth.signInWithPassword({
+    email: data.get('correo'), password: data.get('clave')
+  });
+  if (error) status.textContent = 'No se pudo iniciar sesión. Revisa tus datos.';
+});
+document.querySelector('#admin-salir').onclick = async () => {
+  const { error } = await adminSupabase.auth.signOut();
+  if (error) window.alert('No se pudo cerrar sesión. Vuelve a intentarlo.');
+};
