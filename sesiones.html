@@ -29,11 +29,12 @@
         <section id="ejercicios" aria-labelledby="combinaciones">
           <div class="section-heading"><div><h2 id="combinaciones">Combinaciones de manos</h2>
             <p>Stick Control · George Lawrence Stone · Página 5</p></div></div>
-          <p>R = mano derecha · L = mano izquierda · B = bombo. Elige una o dos posiciones del 1 al 4. El patrón se repite en las cuatro cuatrinas.</p>
+          <p>R = mano derecha · L = mano izquierda · B = bombo. Cada ejercicio muestra dos cuatrinas. Elige una o dos posiciones del 1 al 4 para repetir el bombo en ambas.</p>
           <svg width="0" height="0" aria-hidden="true"><defs>
               <g id="compas" fill="currentColor">
                 <path d="M2 22h210m-210 5h210m-210 5h210m-210 5h210m-210 5h210" stroke="currentColor" stroke-width=".7"/>
-                <path d="M26 6h72m32 0h72" stroke="currentColor" stroke-width="3"/>
+                <rect x="25.5" y="4.5" width="73" height="3"/>
+                <rect x="129.5" y="4.5" width="73" height="3"/>
                 <ellipse cx="22" cy="30" rx="4.6" ry="3" transform="rotate(-18 22 30)"/><path d="M26 30V6" stroke="currentColor"/>
                 <ellipse cx="46" cy="30" rx="4.6" ry="3" transform="rotate(-18 46 30)"/><path d="M50 30V6" stroke="currentColor"/>
                 <ellipse cx="70" cy="30" rx="4.6" ry="3" transform="rotate(-18 70 30)"/><path d="M74 30V6" stroke="currentColor"/>
@@ -383,6 +384,29 @@
             </div></figure></li>
           </ol>
         </section>
+        <section id="combinar-stick" aria-labelledby="combinar-titulo">
+          <div class="section-heading"><div><h2 id="combinar-titulo">Combina ejercicios</h2>
+            <p>Elige una cuatrina de cada ejercicio para crear un patrón de ocho golpes.</p></div></div>
+          <form class="combinador panel-tempo">
+            <fieldset>
+              <legend>Primera cuatrina</legend>
+              <label>Ejercicio<select aria-label="Primer ejercicio"></select></label>
+              <div class="elegir-cuatrina">
+                <label><input type="radio" name="primera-cuatrina" value="0" checked>Cuatrina 1</label>
+                <label><input type="radio" name="primera-cuatrina" value="1">Cuatrina 2</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Segunda cuatrina</legend>
+              <label>Ejercicio<select aria-label="Segundo ejercicio"></select></label>
+              <div class="elegir-cuatrina">
+                <label><input type="radio" name="segunda-cuatrina" value="0" checked>Cuatrina 1</label>
+                <label><input type="radio" name="segunda-cuatrina" value="1">Cuatrina 2</label>
+              </div>
+            </fieldset>
+          </form>
+          <div class="partituras combinacion-resultado"></div>
+        </section>
         </details>
         <details class="pdf-ficha material" name="material" id="rudimentos"><summary><strong>40 rudimentos fundamentales</strong></summary>
         <p>Selección y organización de los 40 rudimentos reconocidos por el Comité Internacional de Rudimentos de la <a class="text-link" href="https://pas.org/rudiments/">Percussive Arts Society</a>, presidido por Jay Wanamaker. Se presenta aquí con atribución a su fuente para fines educativos.</p>
@@ -392,7 +416,11 @@
           <label>Tempo (BPM)<input id="bpm" type="number" min="20" max="300" value="70" required></label>
           <label class="mezcla">Volumen del metrónomo<input id="vol-clic" type="range" min="0" max="100" value="80"><output for="vol-clic">80 %</output></label>
           <label class="mezcla">Volumen del redoblante<input id="vol-caja" type="range" min="0" max="100" value="80"><output for="vol-caja">80 %</output></label>
-          <div class="acciones-tempo"><label><input id="clic" type="checkbox" checked> Metrónomo</label>
+          <div class="acciones-tempo"><label>Escuchar<select id="audio-rudimentos">
+            <option value="both">Ejercicio y metrónomo</option>
+            <option value="exercise">Solo ejercicio</option>
+            <option value="metronome">Solo metrónomo</option>
+          </select></label>
           <button class="primary" id="play">Reproducir</button><output id="estado" role="status"></output></div>
         </section>
         <a class="text-link" href="PDF/40Rudiments.jpg">Consultar la lámina original</a> · <a class="text-link" href="https://pas.org/rudiments/">Escuchar referencias de la PAS</a>
@@ -401,8 +429,31 @@
           <summary><strong>Paradiddle</strong> · 12 ejercicios</summary>
           <div class="section-heading"><div><h2>Paradiddle</h2>
             <p>Ejercicios tradicionales de paradiddle, organizados aquí con fines educativos. Toca todos los golpes al mismo volumen.</p></div></div>
-          <p>R = mano derecha · L = mano izquierda · B = bombo. Elige una o dos posiciones del 1 al 4. El patrón se repite en las cuatro cuatrinas.</p>
+          <p>R = mano derecha · L = mano izquierda · B = bombo. Cada ejercicio muestra dos cuatrinas. Elige una o dos posiciones del 1 al 4 para repetir el bombo en ambas.</p>
           <ol class="partituras" id="patrones-paradiddle"></ol>
+        <section id="combinar-paradiddle" aria-labelledby="combinar-paradiddle-titulo">
+          <div class="section-heading"><div><h2 id="combinar-paradiddle-titulo">Combina ejercicios</h2>
+            <p>Elige una cuatrina de cada ejercicio para crear un patrón de ocho golpes.</p></div></div>
+          <form class="combinador panel-tempo">
+            <fieldset>
+              <legend>Primera cuatrina</legend>
+              <label>Ejercicio<select aria-label="Primer ejercicio"></select></label>
+              <div class="elegir-cuatrina">
+                <label><input type="radio" name="paradiddle-primera-cuatrina" value="0" checked>Cuatrina 1</label>
+                <label><input type="radio" name="paradiddle-primera-cuatrina" value="1">Cuatrina 2</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Segunda cuatrina</legend>
+              <label>Ejercicio<select aria-label="Segundo ejercicio"></select></label>
+              <div class="elegir-cuatrina">
+                <label><input type="radio" name="paradiddle-segunda-cuatrina" value="0" checked>Cuatrina 1</label>
+                <label><input type="radio" name="paradiddle-segunda-cuatrina" value="1">Cuatrina 2</label>
+              </div>
+            </fieldset>
+          </form>
+          <div class="partituras combinacion-resultado"></div>
+        </section>
         </details>
         <details class="pdf-ficha material" name="material" id="bass-control">
           <summary><strong>Bass Control</strong> · manejo y dominio de pies</summary>

@@ -156,7 +156,7 @@ function addRudiment([name, events], i) {
 }
 
 const rudimentMaterial = document.querySelector('#rudimentos');
-const clickSwitch = document.querySelector('#clic');
+const audioMode = document.querySelector('#audio-rudimentos');
 onFirstOpen(rudimentMaterial, () => patterns.forEach(addRudiment));
 
 let context, timer, frame;
@@ -242,7 +242,7 @@ play.addEventListener('click', async () => {
     function schedule() {
       const until = ctx.currentTime+.13;
       while (clickTime < until) {
-        if (clickTime >= ctx.currentTime && clickSwitch.checked) {
+        if (clickTime >= ctx.currentTime && audioMode.value !== 'exercise') {
           const downbeat = beatIndex % 4 === 0;
           metronomeClick(ctx, clickTime, downbeat, clickVolume(ctx));
         }
@@ -253,11 +253,13 @@ play.addEventListener('click', async () => {
         const event = events[index];
         const duration = event.beats*beat;
         if (time >= ctx.currentTime) {
-          const gap = Math.min(.022, beat/16);
-          for (let n=graceCount(event); n>0; n--) percussion(ctx, bank, Math.max(ctx.currentTime,time-gap*n), .15);
-          percussion(ctx, bank, time, event.accent ? .86 : .5);
-          if (event.ornament === 'z') {
-            for(let n=1;n<=4;n++) percussion(ctx,bank,time+n*duration/5,.35/(1+n*.25));
+          if (audioMode.value !== 'metronome') {
+            const gap = Math.min(.022, beat/16);
+            for (let n=graceCount(event); n>0; n--) percussion(ctx, bank, Math.max(ctx.currentTime,time-gap*n), .15);
+            percussion(ctx, bank, time, event.accent ? .86 : .5);
+            if (event.ornament === 'z') {
+              for(let n=1;n<=4;n++) percussion(ctx,bank,time+n*duration/5,.35/(1+n*.25));
+            }
           }
           highlights.push({time,index});
         }

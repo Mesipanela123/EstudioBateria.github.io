@@ -366,3 +366,11 @@ h2 { margin:0; font-size:1.35rem; letter-spacing:-.03em; }
 .mezcla input:focus-visible { outline: 2px solid var(--teal-dark); outline-offset: 2px; }
 
 .compases .golpe-activo { fill: var(--teal-dark); filter: drop-shadow(0 0 2px currentColor); stroke: var(--teal-dark); stroke-width: 1px; }
+.combinador { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.5rem; }
+.combinador fieldset { display: block; }
+.combinador legend { font-weight: 700; }
+.elegir-cuatrina { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+.panel-tempo .elegir-cuatrina input { display: inline; width: auto; margin-right: .4rem; }
+.combinacion-resultado { margin-top: 1rem; }
+.bass-tramos { display: flex; gap: .5rem; margin: .75rem 0; flex-wrap: wrap; }
+.bass-tramos button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }

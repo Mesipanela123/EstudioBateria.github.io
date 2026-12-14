@@ -53,7 +53,7 @@
     if (active.counter) active.counter.textContent = '';
     active = null;
   }
-  async function start(sequence, card, button, bpm, click, marks, divisions, clickVolume, mode = 0, step = 0, seconds = 60) {
+  async function start(sequence, card, button, bpm, playback, marks, divisions, clickVolume, mode = 0, step = 0, seconds = 60) {
     stop();
     if (!bpm.reportValidity()) return;
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -73,7 +73,7 @@
         }
         session.frame = requestAnimationFrame(highlight);
       }
-      let index = 0, time = ctx.currentTime + .07;
+      let index = 0, subdivision = 0, time = ctx.currentTime + .07;
       const startTime = time;
       function tempoAt(t) {
         const changes = Math.floor(Math.max(0, t - startTime) / seconds);
@@ -90,19 +90,25 @@
         }
         time = Math.max(time, ctx.currentTime);
         while (time < ctx.currentTime + .12) {
-          if (click.checked && index % divisions === 0) metronomeClick(ctx,time,index % (divisions * 4) === 0,clickVolume(ctx));
+          if (playback.value !== 'exercise' && subdivision % divisions === 0) {
+            metronomeClick(ctx, time, subdivision % (divisions * 4) === 0, clickVolume(ctx));
+          }
           const entry = sequence[index];
           const note = typeof entry === "string" ? entry : entry.textContent;
           if (note !== '-') {
-            const source = ctx.createBufferSource();
-            const layer = bank[1];
-            source.buffer = note === 'B' ? kick : layer.takes[layer.next++ % layer.takes.length];
-            const gain = ctx.createGain();
-            gain.gain.value = note === 'B' ? .74 : .55;
-            source.connect(gain).connect(mixOutput(ctx));
-            source.start(time);
+            if (playback.value !== 'metronome') {
+              const source = ctx.createBufferSource();
+              const layer = bank[1];
+              source.buffer = note === 'B' ? kick : layer.takes[layer.next++ % layer.takes.length];
+              const gain = ctx.createGain();
+              gain.gain.value = note === 'B' ? .74 : .55;
+              source.connect(gain).connect(mixOutput(ctx));
+              source.start(time);
+              source.onended = () => { source.disconnect(); gain.disconnect(); };
+            }
             pending.push({time,index});
           }
+          subdivision++;
           index = (index + 1) % sequence.length;
           time += (60 / divisions) / tempoAt(time);
         }
@@ -125,31 +131,62 @@
       if (length < 4) {
         const groupEnd = (i | 3);
         const next = i + length;
-        if (next <= groupEnd) marks += '<path d="M'+(x+4)+' 6h'+(25*length)+'" stroke="currentColor" stroke-width="3"/>';
-        if (length === 1 && next <= groupEnd && notes[next+1] !== '-') marks += '<path d="M'+(x+4)+' 10h25" stroke="currentColor" stroke-width="3"/>';
+        if (next <= groupEnd) marks += '<rect x="'+(x+3.5)+'" y="4.5" width="'+(25*length+1)+'" height="3"/>';
+        if (length === 1 && next <= groupEnd && notes[next+1] !== '-') marks += '<rect x="'+(x+3.5)+'" y="8.5" width="26" height="3"/>';
       }
     }
     return '<svg viewBox="0 0 204 66" role="img" aria-label="'+notes.split('').join(' ')+'" fill="currentColor"><path d="M1 22h202m-202 5h202m-202 5h202m-202 5h202m-202 5h202" stroke="currentColor" stroke-width=".7"/>'+marks+(half ? '<path d="M202 22v20" stroke="currentColor"/>' : '')+'</svg>';
   }
-  function render(root, patterns) {
+  function render(root, patterns, compact = false) {
     patterns.forEach((row,index) => {
       const bar = row.replaceAll(' ','');
       const item = document.createElement('li');
-      item.innerHTML = '<figure><figcaption>Ejercicio '+(index+1)+'</figcaption><div class="compases">'+(staff(bar,0)+staff(bar,1)).repeat(2)+'</div></figure>';
-      const sequence = bar.repeat(2);
-      const heads = [...item.querySelectorAll('ellipse')];
-      const labels = [...item.querySelectorAll('svg text')];
-      let n = 0;
-      const marks = [...sequence].map(note => note === '-' ? [] : [heads[n],labels[n++]]);
-      addPractice(item.querySelector('figure'), sequence, marks, 4);
+      item.innerHTML = '<figure><figcaption>Ejercicio '+(index+1)+'</figcaption><div class="compases"></div></figure>';
+      const figure = item.querySelector('figure');
+      const drawing = figure.querySelector('.compases');
+      const segments = compact ? [...new Set(bar.match(/.{1,8}/g))] : [bar.repeat(2)];
+      const sequence = [];
+      const marks = [];
+      function selectSegment(segment) {
+        if (active && figure.contains(active.card)) stop();
+        const pattern = segments[segment];
+        drawing.innerHTML = compact ? staff(pattern, 0) : (staff(bar, 0) + staff(bar, 1)).repeat(2);
+        sequence.splice(0, sequence.length, ...pattern);
+        const heads = [...drawing.querySelectorAll('ellipse')];
+        const labels = [...drawing.querySelectorAll('svg text')];
+        let n = 0;
+        marks.splice(0, marks.length, ...sequence.map(note => note === '-' ? [] : [heads[n], labels[n++]]));
+      }
+      selectSegment(0);
+      if (segments.length > 1) {
+        const choices = document.createElement('div');
+        choices.className = 'bass-tramos';
+        choices.setAttribute('role', 'group');
+        choices.setAttribute('aria-label', 'Tramos del ejercicio ' + (index + 1));
+        segments.forEach((_, i) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'secondary';
+          button.textContent = 'Tramo ' + (i + 1);
+          button.setAttribute('aria-pressed', String(i === 0));
+          button.onclick = () => {
+            selectSegment(i);
+            Array.from(choices.children).forEach((node, j) => node.setAttribute('aria-pressed', String(i === j)));
+          };
+          choices.append(button);
+        });
+        drawing.after(choices);
+      }
+      addPractice(figure, sequence, marks, 4);
       root.append(item);
     });
   }
   function addPractice(figure, sequence, marks, divisions) {
-    figure.insertAdjacentHTML('beforeend', '<details class="variante practica-ejercicio" name="practica-ejercicio"><summary>Practicar con metrónomo</summary><div class="panel-tempo"><label>Tempo (BPM) <input type="number" min="20" max="300" value="80" required></label><label><input type="checkbox" checked> Metrónomo</label><button class="primary" type="button">Reproducir</button></div></details>');
+    figure.insertAdjacentHTML('beforeend', '<details class="variante practica-ejercicio" name="practica-ejercicio"><summary>Practicar con metrónomo</summary><div class="panel-tempo"><label>Tempo (BPM) <input type="number" min="20" max="300" value="80" required></label><label>Escuchar<select class="audio-mode"><option value="both">Ejercicio y metrónomo</option><option value="exercise">Solo ejercicio</option><option value="metronome">Solo metrónomo</option></select></label><button class="primary" type="button">Reproducir</button></div></details>');
     const card = figure.lastElementChild;
     const button = card.querySelector('button');
-    const [bpm,click] = card.querySelectorAll('input');
+    const bpm = card.querySelector('input');
+    const playback = card.querySelector('.audio-mode');
     button.insertAdjacentHTML('beforebegin', `
       <label>Modo de práctica<select><option value="0">Fijo</option><option value="1">Subir</option><option value="-1">Bajar</option></select></label>
       <label hidden>Cambio (BPM)<input type="number" min="1" max="280" value="2" required></label>
@@ -157,7 +194,7 @@
       <label class="mezcla">Volumen del metrónomo<input type="range" min="0" max="100" value="80"><output>80 %</output></label>
       <output class="bass-countdown"></output>`);
     const clickVolume = sliderVolumeChannel(card.querySelector('[type=range]'));
-    const mode = card.querySelector('select');
+    const mode = card.querySelector('select:not(.audio-mode)');
     const [,step,interval] = card.querySelectorAll('input[type=number]');
     mode.onchange = () => {
       if (active?.card === card) stop();
@@ -166,18 +203,21 @@
     for (const field of [step,interval]) field.onchange = () => { if (active?.card === card) stop(); };
     const begin = () => {
       if (+mode.value && (!step.reportValidity() || !interval.reportValidity())) return;
-      start(sequence, card, button, bpm, click, marks, divisions, clickVolume, +mode.value,
+      start(sequence, card, button, bpm, playback, marks, divisions, clickVolume, +mode.value,
         +mode.value ? step.valueAsNumber : 0, +mode.value ? interval.valueAsNumber : 60);
     };
     card.addEventListener('toggle', () => {
       if (!card.open && active?.card === card) stop();
     });
     button.onclick = () => active?.card === card ? stop() : begin();
+    figure.addEventListener('exercisechange', () => {
+      if (active?.card === card) stop();
+    });
   }
   const material = document.querySelector('#bass-control');
   onFirstOpen(material, () => {
-    render(document.querySelector('#single-bass-grid'), single);
-    render(document.querySelector('#double-bass-grid'), double);
+    render(document.querySelector('#single-bass-grid'), single, true);
+    render(document.querySelector('#double-bass-grid'), double, true);
     render(document.querySelector('#mixed-bass-grid'), mixed);
   });
   material.addEventListener('toggle', () => {

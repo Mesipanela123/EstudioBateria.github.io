@@ -16,9 +16,13 @@ const paradiddles = [
 ];
 // Reutiliza los dos compases antes de que se añadan los controles de bombo.
 const scoreTemplate = stickMaterial.querySelector('.partituras li').cloneNode(true);
+const stickPatterns = Array.from(stickMaterial.querySelectorAll('.partituras figure'), figure =>
+  Array.from(figure.querySelectorAll('tspan'), note => note.textContent).slice(0, 8)
+);
 const paradiddleList = document.querySelector('#patrones-paradiddle');
 function addParadiddle(pattern, index) {
   const item = scoreTemplate.cloneNode(true);
+  item.querySelectorAll('.compases svg')[1].remove();
   item.querySelector('figcaption').textContent = 'Ejercicio ' + (index + 1);
   const hands = pattern.replaceAll(' ', '');
   item.querySelectorAll('tspan').forEach((note, i) => { note.textContent = hands[i]; });
@@ -121,10 +125,47 @@ function onFirstOpen(material, prepare) {
 
 function prepareHandExercises(addPractice) {
   onFirstOpen(stickMaterial, () => {
-    stickMaterial.querySelectorAll('.partituras figure').forEach(figure => prepareScore(figure, addPractice));
+    stickMaterial.querySelectorAll('.partituras figure').forEach(figure => {
+      figure.querySelectorAll('.compases svg')[1].remove();
+      prepareScore(figure, addPractice);
+    });
+    prepareCombination(document.querySelector('#combinar-stick'), stickPatterns, addPractice);
   });
   onFirstOpen(paradiddleMaterial, () => {
     paradiddles.forEach(addParadiddle);
     paradiddleList.querySelectorAll('figure').forEach(figure => prepareScore(figure, addPractice));
+    const patterns = paradiddles.map(pattern => Array.from(pattern.replaceAll(' ', '').slice(0, 8)));
+    prepareCombination(document.querySelector('#combinar-paradiddle'), patterns, addPractice);
   });
+}
+
+function prepareCombination(root, patterns, addPractice) {
+  const controls = root.querySelectorAll('fieldset');
+  const preview = root.querySelector('.combinacion-resultado');
+  controls.forEach((group, index) => {
+    const picker = group.querySelector('select');
+    patterns.forEach((_, i) => picker.add(new Option('Ejercicio ' + (i + 1), i)));
+    picker.value = String(index);
+  });
+  function updateCombination() {
+    preview.querySelector('figure')?.dispatchEvent(new Event('exercisechange'));
+    const selections = Array.from(controls, group => ({
+      exercise: Number(group.querySelector('select').value),
+      quarter: Number(group.querySelector('input:checked').value)
+    }));
+    const pattern = selections.flatMap(({ exercise, quarter }) =>
+      patterns[exercise].slice(quarter * 4, quarter * 4 + 4)
+    );
+    const item = scoreTemplate.cloneNode(true);
+    item.querySelectorAll('.compases svg')[1].remove();
+    const figure = item.querySelector('figure');
+    figure.querySelector('figcaption').textContent = selections.map(({ exercise, quarter }) =>
+      'Ej. ' + (exercise + 1) + ' · cuatrina ' + (quarter + 1)
+    ).join(' + ');
+    figure.querySelectorAll('tspan').forEach((note, i) => { note.textContent = pattern[i]; });
+    preview.replaceChildren(figure);
+    prepareScore(figure, addPractice);
+  }
+  root.querySelector('form').addEventListener('change', updateCombination);
+  updateCombination();
 }
